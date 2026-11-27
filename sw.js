@@ -20,7 +20,7 @@ const DATEIEN = [
   "./", "index.html", "style.css", "manifest.webmanifest", "icon-192.png", "icon-512.png",
   "js/app.js", "js/hilfen.js", "js/speicher.js", "js/version.js", "js/woerter.js", "js/navigation.js",
   "js/umzug.js", "js/backup.js", "js/karten.js", "js/start.js", "js/liste.js", "js/export.js",
-  "js/schnellcheck.js", "js/einstellungen.js", "js/gruebeln.js",
+  "js/schnellcheck.js", "js/einstellungen.js", "js/gruebeln.js", "js/experimente.js", "js/saetze.js",
 ];
 
 // Neue Version: alle Dateien frisch vom Server holen und ablegen.

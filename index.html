@@ -177,6 +177,98 @@
     </form>
   </section>
 
+  <!-- ===== Experimente: Übersicht ===== -->
+  <section id="ansicht-experimente" class="ansicht" hidden>
+    <header class="kopf">
+      <h1>Experimente</h1>
+      <button type="button" id="btn-x-neu" class="knopf klein">+ Neu</button>
+    </header>
+    <h2 class="abschnitt">Offen</h2>
+    <div id="x-offen" class="karten"></div>
+    <h2 class="abschnitt">Abgeschlossen</h2>
+    <div id="x-fertig" class="karten"></div>
+  </section>
+
+  <!-- ===== Experiment anlegen / bearbeiten ===== -->
+  <section id="ansicht-experiment" class="ansicht" hidden>
+    <header class="kopf">
+      <h1 id="x-titel">Neues Experiment</h1>
+      <button type="button" id="btn-x-abbrechen" class="text-knopf">Abbrechen</button>
+    </header>
+    <section id="bilanz" class="bilanz-karte" hidden>
+      <h2>Deine letzten Experimente</h2>
+      <ul id="bilanz-liste"></ul>
+    </section>
+    <form id="x-formular" novalidate autocomplete="off">
+      <div class="feld">
+        <label for="x-was">Was steht an?</label>
+        <textarea id="x-was" rows="2" placeholder="z. B. Probetraining im Verein"></textarea>
+      </div>
+      <div class="feld">
+        <label for="x-termin">Wann?</label>
+        <input type="datetime-local" id="x-termin">
+      </div>
+      <fieldset class="feld">
+        <legend>Vorhersage – wie wird es, 0–100?</legend>
+        <div class="chips kompakt" id="x-vorschlaege"></div>
+        <div id="x-skalen" class="abstand-oben"></div>
+        <button type="button" id="btn-x-skala" class="text-knopf">+ weitere Skala</button>
+      </fieldset>
+      <div class="feld">
+        <label for="x-kriterium">Beobachtbares Kriterium</label>
+        <textarea id="x-kriterium" rows="2" placeholder="Woran ließe es sich von außen sehen? z. B. „bleibe bis zum Ende“"></textarea>
+      </div>
+      <div class="feld" id="x-loeschen-feld" hidden>
+        <button type="button" id="btn-x-loeschen" class="text-knopf gefahr">Experiment löschen</button>
+      </div>
+      <div class="aktionen-unten">
+        <button type="submit" class="knopf haupt">Speichern</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ===== Experiment auswerten ===== -->
+  <section id="ansicht-auswerten" class="ansicht" hidden>
+    <header class="kopf">
+      <h1>Auswerten</h1>
+      <button type="button" id="btn-a-abbrechen" class="text-knopf">Abbrechen</button>
+    </header>
+    <div id="a-kopf" class="karte feld"></div>
+    <form id="a-formular" novalidate autocomplete="off">
+      <fieldset class="feld">
+        <legend>Wie war es tatsächlich?</legend>
+        <div id="a-skalen"></div>
+      </fieldset>
+      <p class="frage" id="frage-erfuellt">Kriterium erfüllt?</p>
+      <div class="optionen nebeneinander feld" id="a-erfuellt" role="group" aria-labelledby="frage-erfuellt">
+        <button type="button" class="option" data-wert="ja"><strong>ja</strong></button>
+        <button type="button" class="option" data-wert="teilweise"><strong>teilweise</strong></button>
+        <button type="button" class="option" data-wert="nein"><strong>nein</strong></button>
+      </div>
+      <div class="feld">
+        <label for="a-notiz">Notiz</label>
+        <textarea id="a-notiz" rows="3"></textarea>
+      </div>
+      <div class="feld">
+        <button type="button" id="btn-a-loeschen" class="text-knopf gefahr">Experiment löschen</button>
+      </div>
+      <div class="aktionen-unten">
+        <button type="submit" class="knopf haupt">Speichern</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ===== Eigene Sätze ===== -->
+  <section id="ansicht-saetze" class="ansicht" hidden>
+    <header class="kopf"><h1>Eigene Sätze</h1></header>
+    <div id="s-liste" class="karten"></div>
+    <form id="s-formular" class="abstand-oben" autocomplete="off">
+      <label for="s-neu">Neuer Satz</label>
+      <textarea id="s-neu" rows="2" placeholder="Ein Satz, der sich bei dir bewährt hat"></textarea>
+      <button type="submit" class="knopf breit abstand-oben">Hinzufügen</button>
+    </form>
+  </section>
+
   <!-- ===== Liste ===== -->
   <section id="ansicht-liste" class="ansicht" hidden>
     <header class="kopf">
@@ -271,9 +363,17 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10"/></svg>
     Start
   </button>
+  <button type="button" class="tab" data-ansicht="experimente">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6.5L4.6 18.2A2 2 0 0 0 6.3 21h11.4a2 2 0 0 0 1.7-2.8L14 9.5V3M7.5 15h9"/></svg>
+    Experimente
+  </button>
   <button type="button" class="tab" data-ansicht="liste">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>
     Liste
+  </button>
+  <button type="button" class="tab" data-ansicht="saetze">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
+    Sätze
   </button>
   <button type="button" class="tab" data-ansicht="export">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>

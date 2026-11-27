@@ -9,6 +9,8 @@ import { navigationStarten, zeigeAnsicht } from "./navigation.js";
 import { startEinrichten } from "./start.js";
 import { schnellcheckEinrichten } from "./schnellcheck.js";
 import { gruebelnEinrichten } from "./gruebeln.js";
+import { experimenteEinrichten } from "./experimente.js";
+import { saetzeEinrichten } from "./saetze.js";
 import { listeEinrichten } from "./liste.js";
 import { exportEinrichten } from "./export.js";
 import { darstellungAnwenden, einstellungenEinrichten } from "./einstellungen.js";
@@ -106,6 +108,8 @@ async function start() {
   startEinrichten();
   schnellcheckEinrichten();
   gruebelnEinrichten();
+  experimenteEinrichten();
+  saetzeEinrichten();
   listeEinrichten();
   exportEinrichten();
   einstellungenEinrichten();
