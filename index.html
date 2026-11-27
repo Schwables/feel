@@ -282,6 +282,31 @@
   <section id="ansicht-export" class="ansicht" hidden>
     <header class="kopf"><h1>Export</h1></header>
 
+    <div class="feld zwei">
+      <div>
+        <label for="e-von">Von</label>
+        <input type="date" id="e-von">
+      </div>
+      <div>
+        <label for="e-bis">Bis</label>
+        <input type="date" id="e-bis">
+      </div>
+    </div>
+    <div class="feld schnellwahl">
+      <button type="button" class="knopf" data-tage="7">7 Tage</button>
+      <button type="button" class="knopf" data-tage="30">30 Tage</button>
+      <button type="button" class="knopf" data-tage="alle">Alle</button>
+    </div>
+
+    <p id="e-anzahl" class="leise"></p>
+    <pre id="e-vorschau" class="vorschau"></pre>
+
+    <div class="aktionen-unten export-knoepfe">
+      <button type="button" id="btn-kopieren" class="knopf haupt">Kopieren</button>
+      <button type="button" id="btn-teilen" class="knopf">Teilen</button>
+      <button type="button" id="btn-laden" class="knopf">Download</button>
+    </div>
+
     <section class="backup">
       <h2 class="abschnitt">Backup</h2>
       <p id="backup-stand" class="leise"></p>

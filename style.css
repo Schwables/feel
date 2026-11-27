@@ -230,6 +230,7 @@ details.klappe[open] > summary { margin-bottom: 10px; }
   bottom: calc(var(--tab-hoehe) + var(--unten) + 10px);
 }
 .zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.zwei > * { min-width: 0; }   /* Datumsfelder dürfen schmaler werden als ihr Inhalt es gern hätte */
 .paar { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
 .paar .haupt { min-height: 52px; font-size: 1rem; box-shadow: none; }
 
