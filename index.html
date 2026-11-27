@@ -50,10 +50,110 @@
   <section id="ansicht-start" class="ansicht" hidden>
     <header class="kopf">
       <h1>Feel</h1>
-      <span id="start-datum" class="leise"></span>
+      <div class="kopf-rechts">
+        <span id="start-datum" class="leise"></span>
+        <button type="button" id="btn-einstellungen" class="symbol-knopf" aria-label="Einstellungen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        </button>
+      </div>
     </header>
+    <div class="start-knoepfe">
+      <button type="button" id="btn-schnellcheck" class="gross-knopf akzent">Schnell-Check<small></small></button>
+    </div>
     <h2 class="abschnitt">Heute</h2>
     <div id="heute" class="karten"></div>
+  </section>
+
+  <!-- ===== Schnell-Check (neu oder bearbeiten) ===== -->
+  <section id="ansicht-check" class="ansicht" hidden>
+    <header class="kopf">
+      <h1 id="check-titel">Schnell-Check</h1>
+      <button type="button" id="btn-check-leeren" class="text-knopf">Leeren</button>
+    </header>
+
+    <form id="check-formular" novalidate autocomplete="off">
+      <div class="feld kopf-rechts">
+        <span id="check-zeit-text" class="leise"></span>
+        <button type="button" id="btn-zeit-aendern" class="text-knopf">ändern</button>
+        <input type="datetime-local" id="c-zeit" aria-label="Datum und Uhrzeit" hidden>
+      </div>
+
+      <fieldset class="feld">
+        <legend>Gefühle – antippen, dann Zahl 0–100 setzen</legend>
+        <div id="c-gefuehle">
+          <p class="gruppe">Angenehm</p>
+          <div class="chips kompakt" id="c-angenehm"></div>
+          <p class="gruppe">Unangenehm</p>
+          <div class="chips kompakt" id="c-unangenehm"></div>
+          <p class="gruppe" id="c-eigene-titel" hidden>Eigene</p>
+          <div class="chips kompakt" id="c-eigene"></div>
+        </div>
+        <button type="button" id="btn-eigenes-wort" class="text-knopf">+ eigenes Wort</button>
+        <div class="zeile" id="eigenes-wort-zeile" hidden>
+          <input type="text" id="c-eigenes-wort" placeholder="eigenes Wort" enterkeyhint="done" aria-label="Eigenes Gefühlswort">
+          <button type="button" id="btn-eigenes-wort-dazu" class="knopf klein">Dazu</button>
+        </div>
+        <div id="c-zahlen" class="regler-liste"></div>
+      </fieldset>
+
+      <fieldset class="feld">
+        <legend>Körper</legend>
+        <div class="chips kompakt" id="c-koerper"></div>
+      </fieldset>
+
+      <div class="feld">
+        <label for="c-situation">Situation (kurz)</label>
+        <input type="text" id="c-situation" data-feld="situation" maxlength="120" enterkeyhint="done"
+               placeholder="Wo, mit wem, was war los?">
+      </div>
+
+      <details class="feld klappe" id="c-gedanke-klappe">
+        <summary>Gedanke (wörtlich)</summary>
+        <textarea id="c-gedanke" data-feld="gedanke" rows="3" placeholder="Was ging dir durch den Kopf?"
+                  aria-label="Gedanke (wörtlich)"></textarea>
+      </details>
+
+      <div class="feld">
+        <label class="schalter">
+          <span>Besprechung mit eigenem Punkt</span>
+          <input type="checkbox" id="c-besprechung" role="switch">
+        </label>
+        <div id="c-besprechung-details" class="details" hidden>
+          <p class="frage" id="frage-angesprochen">Eigenen Punkt angesprochen?</p>
+          <div class="optionen nebeneinander" data-besprechung="angesprochen" role="group" aria-labelledby="frage-angesprochen">
+            <button type="button" class="option" data-wert="ja"><strong>ja</strong></button>
+            <button type="button" class="option" data-wert="nein"><strong>nein</strong></button>
+          </div>
+          <div id="c-zeitpunkt" hidden>
+            <p class="frage" id="frage-zeitpunkt">Wann?</p>
+            <div class="optionen" data-besprechung="zeitpunkt" role="group" aria-labelledby="frage-zeitpunkt">
+              <button type="button" class="option" data-wert="frueh"><strong>früh</strong><small>in den ersten 10 Minuten</small></button>
+              <button type="button" class="option" data-wert="top"><strong>beim passenden Tagesordnungspunkt</strong></button>
+              <button type="button" class="option" data-wert="spaet"><strong>spät</strong><small>gegen Ende</small></button>
+            </div>
+          </div>
+          <p class="frage" id="frage-vorbereitung">Vorbereitung <span class="leise">(mehrere möglich)</span></p>
+          <div class="optionen" data-besprechung="vorbereitung" role="group" aria-labelledby="frage-vorbereitung">
+            <button type="button" class="option" data-wert="tagesordnung">
+              <strong>Tagesordnung vorbereitet</strong><small>Agenda durchgegangen, Satz parat</small>
+            </button>
+            <button type="button" class="option" data-wert="platziert">
+              <strong>vorab platziert</strong><small>als TOP angemeldet oder vorher per Mail geschickt</small>
+            </button>
+            <button type="button" class="option" data-wert="gemeldet"><strong>früh zu Wort gemeldet</strong></button>
+            <button type="button" class="option" data-wert="keine"><strong>keine</strong></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="feld" id="check-loeschen-feld" hidden>
+        <button type="button" id="btn-check-loeschen" class="text-knopf gefahr">Check löschen</button>
+      </div>
+
+      <div class="aktionen-unten">
+        <button type="submit" class="knopf haupt">Speichern</button>
+      </div>
+    </form>
   </section>
 
   <!-- ===== Liste ===== -->
@@ -83,6 +183,45 @@
     </section>
 
     <p id="app-version" class="hinweis"></p>
+  </section>
+
+  <!-- ===== Einstellungen ===== -->
+  <section id="ansicht-einstellungen" class="ansicht" hidden>
+    <header class="kopf"><h1>Einstellungen</h1></header>
+
+    <h2 class="abschnitt">Wörter für den Schnell-Check</h2>
+    <p class="leise">Eigene Wörter stehen im Schnell-Check hinter den festen. Entfernen ändert keine gespeicherten Einträge.</p>
+    <div id="woerter">
+      <p class="gruppe">Angenehm</p>
+      <div class="chips" id="w-angenehm"></div>
+      <form class="zeile" data-wort-art="angenehm">
+        <input type="text" placeholder="neues angenehmes Gefühl" enterkeyhint="done" aria-label="Neues angenehmes Gefühl">
+        <button type="submit" class="knopf klein">Dazu</button>
+      </form>
+      <p class="gruppe">Unangenehm</p>
+      <div class="chips" id="w-unangenehm"></div>
+      <form class="zeile" data-wort-art="unangenehm">
+        <input type="text" placeholder="neues unangenehmes Gefühl" enterkeyhint="done" aria-label="Neues unangenehmes Gefühl">
+        <button type="submit" class="knopf klein">Dazu</button>
+      </form>
+      <p class="gruppe">Körper</p>
+      <div class="chips" id="w-koerper"></div>
+      <form class="zeile" data-wort-art="koerper">
+        <input type="text" placeholder="neues Körper-Wort" enterkeyhint="done" aria-label="Neues Körper-Wort">
+        <button type="submit" class="knopf klein">Dazu</button>
+      </form>
+    </div>
+
+    <h2 class="abschnitt">Darstellung</h2>
+    <div class="optionen nebeneinander" id="darstellung" role="group" aria-label="Darstellung">
+      <button type="button" class="option" data-wert="system"><strong>wie Handy</strong></button>
+      <button type="button" class="option" data-wert="hell"><strong>hell</strong></button>
+      <button type="button" class="option" data-wert="dunkel"><strong>dunkel</strong></button>
+    </div>
+
+    <h2 class="abschnitt">Speicher</h2>
+    <p id="speicher-info" class="leise"></p>
+    <p id="einst-version" class="hinweis"></p>
   </section>
 </main>
 

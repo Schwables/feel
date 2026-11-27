@@ -3,25 +3,14 @@
 // Umzug durch, richtet alle Module ein und meldet den Service Worker an.
 // ============================================================
 import { $, anzahlText, heuteIso, herunterladen, meldung } from "./hilfen.js";
-import { allesLaden, dauerhaftAnfragen, einstellungen, speicherOeffnen } from "./speicher.js";
+import { allesLaden, dauerhaftAnfragen, speicherOeffnen } from "./speicher.js";
 import { altSicherung, nachzueglerHolen, umzugAusfuehren, umzugPruefen } from "./umzug.js";
 import { navigationStarten } from "./navigation.js";
 import { startEinrichten } from "./start.js";
+import { schnellcheckEinrichten } from "./schnellcheck.js";
 import { listeEinrichten } from "./liste.js";
 import { exportEinrichten } from "./export.js";
-
-// ---------- Darstellung hell/dunkel ----------
-// "system" = wie am Handy eingestellt. Zusätzlich im localStorage gespiegelt, damit
-// index.html die Farbe schon vor dem ersten Zeichnen setzen kann (kein Aufblitzen).
-export function darstellungAnwenden() {
-  const wahl = einstellungen.darstellung ?? "system";
-  if (wahl === "system") delete document.documentElement.dataset.theme;
-  else document.documentElement.dataset.theme = wahl;
-  try { localStorage.setItem("feel.darstellung", wahl); } catch { /* egal */ }
-  const farbe = getComputedStyle(document.body).backgroundColor;
-  document.querySelector('meta[name="theme-color"]').setAttribute("content", farbe);
-}
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", darstellungAnwenden);
+import { darstellungAnwenden, einstellungenEinrichten } from "./einstellungen.js";
 
 // ---------- Umzug-Bildschirm ----------
 // Wird gezeigt, bevor Daten aus dem alten Speicher kopiert werden.
@@ -113,8 +102,10 @@ async function start() {
 
   darstellungAnwenden();
   startEinrichten();
+  schnellcheckEinrichten();
   listeEinrichten();
   exportEinrichten();
+  einstellungenEinrichten();
   navigationStarten();
   dauerhaftAnfragen();
 }
