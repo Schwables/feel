@@ -1,91 +1,114 @@
 # Feel – Gefühlsprotokoll
 
-Kleine Web-App (PWA) zum schnellen Festhalten von Situation, Gedanke, Gefühlen und Körperempfindungen.
-Alle Einträge bleiben im Browser auf dem Handy. Es gibt keinen Server, kein Konto und kein Tracking.
+Kleine Web-App (PWA) zum schnellen Festhalten von Gefühlen, Körperempfindungen und Gedanken,
+mit Grübelaufschub und Experimenten (Vorhersage → Ergebnis).
+Alles bleibt im Browser auf dem Handy. Es gibt keinen Server, kein Konto, kein Tracking und keine Anfragen nach außen.
 
 ## So wird Feel benutzt
 
-- **Check** (Startbildschirm): tagsüber in wenigen Sekunden festhalten, ob ein Moment angenehm (+),
-  neutral (0) oder unangenehm (−) war, optional mit Stichwort und Körper-Chips. Antippen eines Checks:
-  bearbeiten oder löschen.
-- **Eintrag**: der vollständige Eintrag. Oben stehen die Checks des Tages aus „Wann“. Ein angetippter Check
-  übernimmt Uhrzeit und (falls leer) Situation und Körper und wird als „ausgewählt“ markiert.
-  Per Schalter „Besprechung mit eigenem Punkt“: wann angesprochen und was vorher gemacht wurde, im Klartext.
-- **Liste**: alles nach Tagen. Einen Eintrag oder Check antippen, um ihn zu bearbeiten oder zu löschen.
-- **Export**: Text für den Wochen-Chat (Checks pro Tag vor den Einträgen) und das **Backup**.
+- **Start**: großer Knopf **Schnell-Check** und großer Knopf **Gedanke parken**, darunter der Tageszähler
+  der geparkten Gedanken und alles von heute. Hinweiskarten erscheinen, wenn die Grübelzeit da ist oder ein
+  Experiment ausgewertet werden kann. ⚙ oben rechts öffnet die Einstellungen.
+- **Schnell-Check**: Gefühle antippen, für jedes eine Zahl 0–100 setzen (Pflicht – ohne Zahl kein Speichern),
+  Körper-Chips, Situation, eingeklappt „Gedanke (wörtlich)“ und „Besprechung mit eigenem Punkt“
+  (angesprochen ja/nein · Zeitpunkt · Vorbereitung). Die Zeit läuft mit, bis etwas eingegeben ist.
+- **Gedanke parken**: ein Satz, optional ein Thema, optional Dauer und „konnte stoppen“.
+- **Grübelzeit** (Standard 18:00, 15 Minuten): die geparkten Gedanken des Tages und ältere, die noch warten.
+  Pro Gedanke: noch wichtig / erledigt / hat sich erledigt / → Experiment.
+- **Experimente**: Was steht an, wann, Vorhersage auf einer oder mehreren Skalen (Zahl oder Spanne),
+  beobachtbares Kriterium. Auswerten mit Ergebnis (optional vorher / erste Minuten / danach).
+  Beim Anlegen zeigt die Karte „Deine letzten Experimente“ die letzten fünf abgeschlossenen.
+- **Sätze**: eigene Liste, nur in diesem Reiter.
+- **Liste**: alles nach Tagen. Schnell-Checks und Gedanken lassen sich bearbeiten,
+  alte Einträge und Kurz-Checks aus Version 1–5 nur noch ansehen und löschen.
+- **Export**: Wochenexport als Markdown (Schnell-Checks, Kurzstatistik, Experimente, Grübelaufschub)
+  und das **Backup** als JSON-Datei.
 
-## Gespeicherte Daten
-
-| Schlüssel im localStorage | Inhalt |
-|---|---|
-| `feel.eintraege.v1` | alle vollständigen Einträge |
-| `feel.checks.v1` | alle Kurz-Checks |
-| `feel.entwurf.v1` | das gerade halb ausgefüllte Eintrag-Formular |
-| `feel.version` | Version der Datenstruktur (aktuell 3), für die Migration beim Start |
-| `feel.sicherung.v1`, `feel.sicherung.v2`, `feel.sicherung.v2.checks` | Sicherheitskopien von vor der jeweiligen Migration |
-| `feel.letztesBackup` | Zeitpunkt des letzten JSON-Backups |
-
-Besprechungen aus App-Version 4 und älter („ja/nein · früh/spät · Stellschraube“) bleiben unverändert
-gespeichert und werden beim Anzeigen und Exportieren in den Klartext übersetzt.
-
-## Dateien
+## Aufbau
 
 | Datei | Zweck |
 |---|---|
-| `index.html` | die ganze App: Aufbau (HTML), Aussehen (CSS), Logik (JavaScript) |
-| `manifest.webmanifest` | Name, Icon, Farben: damit lässt sich die App „installieren“ |
-| `sw.js` | Service Worker: speichert die App-Dateien, damit sie offline startet |
-| `icon-192.png`, `icon-512.png` | App-Icons |
+| `index.html` | Aufbau aller Ansichten |
+| `style.css` | Aussehen, hell und dunkel |
+| `sw.js` | Service Worker: legt alle Dateien im Cache ab, damit Feel offline startet |
+| `manifest.webmanifest`, `icon-*.png` | damit sich Feel als App installieren lässt |
+| `js/app.js` | Startpunkt: Speicher öffnen, Umzug, Module einrichten |
+| `js/speicher.js` | IndexedDB: laden, speichern, löschen |
+| `js/umzug.js` | Migration der gespeicherten Daten (z. B. localStorage → IndexedDB) |
+| `js/version.js` | App-Version und Datenversion |
+| `js/navigation.js` | welche Ansicht sichtbar ist, Zurück-Geste |
+| `js/start.js`, `js/schnellcheck.js`, `js/gruebeln.js`, `js/experimente.js`, `js/saetze.js`, `js/liste.js`, `js/export.js`, `js/einstellungen.js` | je eine Ansicht bzw. ein Bereich |
+| `js/backup.js` | JSON-Backup speichern und laden |
+| `js/woerter.js` | Gefühls- und Körperlisten, Besprechungswörter, alte Formate übersetzen |
+| `js/karten.js` | wie ein Datensatz in Listen aussieht |
+| `js/hilfen.js` | Datum, Uhrzeit, Schieberegler, Meldungen |
+
+## Gespeicherte Daten
+
+Alles liegt in der IndexedDB-Datenbank **feel** (ab App-Version 6):
+
+| Bereich | Inhalt |
+|---|---|
+| `schnellchecks` | `{ zeit, gefuehle: [{ wort, zahl }], koerper, situation, gedanke, besprechung }` |
+| `gedanken` | `{ zeit, text, thema, status, geprueftAm, dauer, konnteStoppen, experimentId }` |
+| `experimente` | `{ was, termin, kriterium, skalen: [{ name, vorhersage: { von, bis }, ergebnis }], erfuellt, notiz, ausgewertet }` |
+| `saetze` | `{ text }` |
+| `eintraege`, `kurzchecks` | ausführliche Einträge und Kurz-Checks aus Version 1–5, unverändert |
+| `einstellungen` | eigene Wörter, Grübelzeit, Erinnerung, Darstellung, Entwurf, Datenversion (4) |
+| `sicherungen` | wörtliche Kopie des alten localStorage von vor dem Umzug |
+
+Besprechungen aus älteren Versionen („ja/nein · früh/spät · Stellschraube 1/2/3“ bzw. „in den ersten 10 Minuten /
+später / gar nicht“) bleiben unverändert gespeichert und werden beim Anzeigen und Exportieren in Wörter übersetzt.
+
+Bis Version 5 lag alles im localStorage (`feel.eintraege.v1`, `feel.checks.v1`, …). Beim ersten Start von
+Version 6 bietet Feel zuerst eine Sicherung an und kopiert dann alles nach IndexedDB. Der alte localStorage
+bleibt als zusätzliche Absicherung stehen. Nur `feel.darstellung` wird weiter dort gespiegelt, damit die
+Farbe beim Start nicht aufblitzt.
 
 ## Einrichtung auf GitHub Pages (einmalig)
 
 1. Auf **github.com** einloggen, oben rechts **+** → **New repository**.
-2. **Repository name:** `feel` · **Public** auswählen (für kostenloses GitHub Pages nötig; öffentlich ist nur der Code, nicht deine Einträge) · **Create repository**.
-3. Auf der leeren Repo-Seite auf den Link **uploading an existing file** klicken.
-4. Die fünf Dateien aus der Tabelle oben in das Fenster ziehen.
-   Die Ordner `.claude` und diese `README.md` braucht es nicht, die README darf aber mit.
-5. Unten auf **Commit changes** klicken. Ein „Commit“ ist ein gespeicherter Stand der Dateien.
-6. Im Repo oben auf **Settings** → links **Pages**.
-7. Unter **Build and deployment**: Source = **Deploy from a branch**, Branch = **main**, Ordner = **/ (root)** → **Save**.
-8. 1–2 Minuten warten und die Seite neu laden. Oben steht dann
-   **Your site is live at `https://DEINNAME.github.io/feel/`**.
+2. **Repository name:** `feel` · **Public** (für kostenloses GitHub Pages nötig; öffentlich ist nur der Code, nicht deine Einträge) · **Create repository**.
+3. Alle Dateien und den Ordner `js` hochladen (der Ordner `.claude` wird nicht gebraucht).
+4. Im Repo **Settings** → **Pages** → Source = **Deploy from a branch**, Branch = **main**, Ordner = **/ (root)** → **Save**.
+5. Nach 1–2 Minuten steht dort **Your site is live at `https://DEINNAME.github.io/feel/`**.
 
 ## Auf dem Pixel installieren
 
 1. Die Adresse in **Chrome** öffnen.
 2. Menü **⋮** → **Zum Startbildschirm hinzufügen** → **Installieren**.
-   Manchmal bietet Chrome das auch selbst unten als Leiste an.
-3. Ab jetzt die App über das **Feel-Icon** öffnen. Sie läuft im Vollbild und ohne Adressleiste.
-4. Offline-Test: Flugmodus an, Feel öffnen. Die App sollte normal starten.
+3. Ab jetzt über das **Feel-Icon** öffnen. Offline-Test: Flugmodus an, Feel öffnen.
 
 ## Eine neue Version hochladen
 
-Mit Git: Änderungen committen und `git push origin main`.
-Ohne Git: Im Repo **Add file** → **Upload files** → die geänderten Dateien hineinziehen (gleiche Namen überschreiben) → **Commit changes**.
-Nach 1–2 Minuten ist die neue Version online. Beim nächsten Öffnen startet Feel noch mit der alten Version,
-lädt die neue im Hintergrund und zeigt unten **„Neue Version geladen – tippen zum Aktualisieren“**.
-Deine Einträge bleiben dabei erhalten.
+1. In `js/version.js` **APP_VERSION** hochzählen und in `sw.js` **VERSION** auf dieselbe Nummer setzen.
+   Nur wenn sich `sw.js` ändert, merkt das Handy die neue Version.
+2. Neue Dateien in `sw.js` unter **DATEIEN** eintragen – fehlt eine, startet Feel offline nicht vollständig.
+3. Committen und `git push origin main`.
 
-Welche Version läuft, steht ganz unten unter **Export** („Feel · Version …“). Bei jeder Änderung
-`APP_VERSION` in `index.html` hochzählen.
+Beim nächsten Öffnen lädt Feel die neue Version im Hintergrund komplett und zeigt
+**„Neue Version geladen – tippen zum Aktualisieren“**. Deine Daten bleiben dabei erhalten.
+Welche Version läuft, steht unter **Export** ganz unten.
+
+## Erinnerung zur Grübelzeit
+
+Ohne Server kann eine Web-App bei geschlossener App keine Benachrichtigung zu einer festen Uhrzeit schicken.
+Feel zeigt darum beim Öffnen eine Hinweiskarte und – wenn in den Einstellungen erlaubt – eine Benachrichtigung,
+solange Feel noch im Hintergrund läuft. Verlässlich ist ein täglicher Wecker oder Kalendereintrag am Handy.
 
 ## Wo Daten verloren gehen können (Android / Chrome)
 
-Einträge und Checks liegen im **localStorage** von Chrome für die Adresse `DEINNAME.github.io`.
-Sie gehen verloren, wenn …
+Alles liegt in IndexedDB von Chrome für die Adresse `DEINNAME.github.io`. Es geht verloren, wenn …
 
 - in Chrome **Browserdaten löschen** mit „Cookies und Websitedaten“ ausgeführt wird;
 - unter Android-Einstellungen → Apps → Chrome → Speicher **Speicher leeren** gedrückt wird;
 - Chrome deinstalliert oder das Handy zurückgesetzt wird;
 - die **Feel-App deinstalliert** wird: Das kann die Daten mitlöschen, deshalb vorher ein Backup machen;
 - du ein **neues Handy** einrichtest: Die Daten wandern nicht automatisch mit;
-- du die App im **Inkognito-Tab** benutzt: Dort ist nach dem Schließen alles weg;
-- sich die **Adresse ändert**, zum Beispiel weil du deinen GitHub-Benutzernamen änderst: Die alten Daten hängen an der alten Adresse.
+- du die App im **Inkognito-Tab** benutzt;
+- sich die **Adresse ändert**, z. B. durch einen neuen GitHub-Benutzernamen.
 
-Gut zu wissen: Auf Android teilen sich die installierte App und der normale Chrome-Tab mit derselben Adresse denselben Speicher.
-
-**Schutz:** Unter **Export → Backup → Speichern** entsteht eine JSON-Datei mit allen Einträgen und Checks
-(landet im Download-Ordner). Regelmäßig speichern und z. B. in Google Drive ablegen; die App zeigt an,
-wann das letzte Backup war, und färbt den Hinweis rot, wenn es länger als 14 Tage her ist.
-**Backup → Laden** fügt nur hinzu, was fehlt – vorhandene Einträge und Checks werden nie überschrieben.
-Auch ältere Backups ohne Checks lassen sich laden.
+**Schutz:** **Export → Backup → Speichern** erzeugt eine JSON-Datei mit allem (alle Bereiche, eigene Wörter,
+Grübelzeit). Regelmäßig speichern und z. B. in Google Drive ablegen; Feel färbt den Hinweis rot, wenn das letzte
+Backup länger als 14 Tage her ist. **Backup → Laden** fügt nur hinzu, was fehlt – Vorhandenes wird nie
+überschrieben. Auch alle älteren Backups (Version 1–5) lassen sich laden.

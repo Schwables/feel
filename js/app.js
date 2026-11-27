@@ -43,7 +43,8 @@ function umzugBildschirm(plan) {
         $("#umzug").hidden = true;
         $(".tabs").hidden = false;
         document.body.classList.remove("ohne-tabs");
-        meldung(`Umzug fertig ✓ ${ist.eintraege} Einträge, ${ist.kurzchecks} Kurz-Checks`);
+        meldung(`Umzug fertig ✓ ${anzahlText(ist.eintraege, "Eintrag", "Einträge")}, `
+          + `${anzahlText(ist.kurzchecks, "Kurz-Check", "Kurz-Checks")}`);
         fertig();
       } catch (fehler) {
         $("#umzug-status").textContent = "Der Umzug hat nicht geklappt: " + fehler.message
