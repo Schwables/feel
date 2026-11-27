@@ -5,9 +5,10 @@
 import { $, anzahlText, heuteIso, herunterladen, meldung } from "./hilfen.js";
 import { allesLaden, dauerhaftAnfragen, speicherOeffnen } from "./speicher.js";
 import { altSicherung, nachzueglerHolen, umzugAusfuehren, umzugPruefen } from "./umzug.js";
-import { navigationStarten } from "./navigation.js";
+import { navigationStarten, zeigeAnsicht } from "./navigation.js";
 import { startEinrichten } from "./start.js";
 import { schnellcheckEinrichten } from "./schnellcheck.js";
+import { gruebelnEinrichten } from "./gruebeln.js";
 import { listeEinrichten } from "./liste.js";
 import { exportEinrichten } from "./export.js";
 import { darstellungAnwenden, einstellungenEinrichten } from "./einstellungen.js";
@@ -74,6 +75,7 @@ function serviceWorkerAnmelden() {
   navigator.serviceWorker.addEventListener("controllerchange", () => { if (hatteSteuerung) neueVersion(); });
   navigator.serviceWorker.addEventListener("message", (ev) => {
     if (ev.data === "neue-version") neueVersion();
+    if (ev.data === "gruebelzeit") zeigeAnsicht("gruebeln");   // Benachrichtigung angetippt
   });
   $("#update-hinweis").addEventListener("click", () => location.reload());
 }
@@ -103,10 +105,14 @@ async function start() {
   darstellungAnwenden();
   startEinrichten();
   schnellcheckEinrichten();
+  gruebelnEinrichten();
   listeEinrichten();
   exportEinrichten();
   einstellungenEinrichten();
-  navigationStarten();
+  // "#gruebeln" in der Adresse: Feel wurde über die Benachrichtigung geöffnet
+  const ziel = location.hash === "#gruebeln" ? "gruebeln" : "start";
+  if (location.hash) history.replaceState(null, "", location.pathname);
+  navigationStarten(ziel);
   dauerhaftAnfragen();
 }
 

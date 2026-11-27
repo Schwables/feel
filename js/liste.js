@@ -9,10 +9,7 @@ import { $, anzahlText, nachZeit, tagText, tagVon, zeitText } from "./hilfen.js"
 import { daten, loeschen } from "./speicher.js";
 import { eintragKarte, gedankeZeile, kurzcheckChip, schnellcheckKarte } from "./karten.js";
 import { ansichtAnmelden, neuZeichnen, zeigeAnsicht } from "./navigation.js";
-
-// Für die Grübel-Module: werden später gesetzt, damit dieses Modul sie nicht kennen muss
-let gedankeOeffnen = null;
-export const gedankeOeffnenSetzen = (f) => { gedankeOeffnen = f; };
+import { gedankeBearbeiten } from "./gruebeln.js";
 
 function tagHtml(datum) {
   const amTag = (liste) => liste.filter((x) => x.zeit.startsWith(datum));
@@ -58,7 +55,7 @@ export function listeEinrichten() {
     if (!ziel) return;
     const d = ziel.dataset;
     if (d.schnellcheckId) zeigeAnsicht("check", { id: d.schnellcheckId });
-    else if (d.gedankeId) gedankeOeffnen?.(d.gedankeId);
+    else if (d.gedankeId) gedankeBearbeiten(d.gedankeId);
     else if (d.eintragId) altesLoeschen("eintraege", d.eintragId, "Diesen alten Eintrag");
     else if (d.kurzcheckId) altesLoeschen("kurzchecks", d.kurzcheckId, "Diesen alten Kurz-Check");
   });

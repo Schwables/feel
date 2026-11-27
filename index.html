@@ -57,11 +57,32 @@
         </button>
       </div>
     </header>
+    <div id="start-hinweise"></div>
     <div class="start-knoepfe">
       <button type="button" id="btn-schnellcheck" class="gross-knopf akzent">Schnell-Check<small></small></button>
+      <button type="button" id="btn-parken" class="gross-knopf eigen">Gedanke parken<small>ein Satz – später zur Grübelzeit anschauen</small></button>
     </div>
+    <button type="button" id="gedanken-zaehler" class="zaehler"></button>
     <h2 class="abschnitt">Heute</h2>
     <div id="heute" class="karten"></div>
+  </section>
+
+  <!-- ===== Grübelzeit ===== -->
+  <section id="ansicht-gruebeln" class="ansicht" hidden>
+    <header class="kopf">
+      <h1>Grübelzeit</h1>
+      <span id="g-zeit" class="leise"></span>
+    </header>
+    <div class="timer">
+      <strong id="g-timer-text"></strong>
+      <button type="button" id="btn-g-timer" class="knopf klein"></button>
+    </div>
+    <p id="g-zaehler" class="leise"></p>
+    <div id="g-heute" class="karten"></div>
+    <h2 id="g-frueher-titel" class="abschnitt">Von früheren Tagen</h2>
+    <div id="g-frueher" class="karten"></div>
+    <h2 id="g-verlauf-titel" class="abschnitt">Verlauf</h2>
+    <ul id="g-verlauf" class="leise verlauf"></ul>
   </section>
 
   <!-- ===== Schnell-Check (neu oder bearbeiten) ===== -->
@@ -212,6 +233,26 @@
       </form>
     </div>
 
+    <h2 class="abschnitt">Grübelzeit</h2>
+    <div class="feld">
+      <label for="e-gruebel-uhrzeit">Uhrzeit</label>
+      <input type="time" id="e-gruebel-uhrzeit">
+    </div>
+    <p class="gruppe" id="e-dauer-titel">Dauer</p>
+    <div class="optionen nebeneinander" id="e-gruebel-dauer" role="group" aria-labelledby="e-dauer-titel">
+      <button type="button" class="option" data-wert="10"><strong>10 min</strong></button>
+      <button type="button" class="option" data-wert="15"><strong>15 min</strong></button>
+      <button type="button" class="option" data-wert="20"><strong>20 min</strong></button>
+      <button type="button" class="option" data-wert="30"><strong>30 min</strong></button>
+    </div>
+    <p class="gruppe">Erinnerung</p>
+    <p id="e-erinnerung" class="leise"></p>
+    <button type="button" id="btn-erlauben" class="knopf breit" hidden>Benachrichtigung erlauben</button>
+    <label class="schalter" id="e-erinnerung-schalter" hidden>
+      <span>Benachrichtigung zur Grübelzeit</span>
+      <input type="checkbox" id="e-erinnerung-an" role="switch">
+    </label>
+
     <h2 class="abschnitt">Darstellung</h2>
     <div class="optionen nebeneinander" id="darstellung" role="group" aria-label="Darstellung">
       <button type="button" class="option" data-wert="system"><strong>wie Handy</strong></button>
@@ -239,6 +280,38 @@
     Export
   </button>
 </nav>
+
+<!-- ===== Dialog: Gedanke parken / bearbeiten ===== -->
+<dialog id="park-dialog" class="blatt" aria-labelledby="park-titel">
+  <form id="park-formular" novalidate autocomplete="off">
+    <h2 id="park-titel">Gedanke parken</h2>
+    <textarea id="p-text" rows="2" maxlength="300" enterkeyhint="done" aria-label="Gedanke"
+              placeholder="Ein Satz – was geht dir durch den Kopf?"></textarea>
+    <p id="park-hinweis" class="warnung" role="alert" hidden>Bitte einen Satz eingeben.</p>
+    <p class="gruppe">Thema (optional)</p>
+    <div class="chips kompakt" id="p-themen"></div>
+    <input type="text" id="p-thema" maxlength="40" enterkeyhint="done" placeholder="Thema, z. B. Arbeit" aria-label="Thema">
+    <details class="klappe" id="p-mehr">
+      <summary>Dauer und Stoppen (optional)</summary>
+      <p class="frage">Wie lange gegrübelt?</p>
+      <div class="optionen nebeneinander" data-park="dauer">
+        <button type="button" class="option" data-wert="kurz"><strong>kurz</strong></button>
+        <button type="button" class="option" data-wert="bis5"><strong>bis 5 min</strong></button>
+        <button type="button" class="option" data-wert="laenger"><strong>länger</strong></button>
+      </div>
+      <p class="frage">Konnte ich stoppen?</p>
+      <div class="optionen nebeneinander" data-park="konnteStoppen">
+        <button type="button" class="option" data-wert="ja"><strong>ja</strong></button>
+        <button type="button" class="option" data-wert="nein"><strong>nein</strong></button>
+      </div>
+    </details>
+    <button type="button" id="btn-park-loeschen" class="text-knopf gefahr" hidden>Gedanke löschen</button>
+    <div class="paar">
+      <button type="button" id="btn-park-abbrechen" class="knopf">Abbrechen</button>
+      <button type="submit" id="park-speichern" class="knopf haupt">Parken</button>
+    </div>
+  </form>
+</dialog>
 
 <div id="meldung" class="meldung" role="status" aria-live="polite"></div>
 <button type="button" id="update-hinweis" class="update-hinweis" hidden>Neue Version geladen – tippen zum Aktualisieren</button>
