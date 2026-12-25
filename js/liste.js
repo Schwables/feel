@@ -55,7 +55,10 @@ export function listeEinrichten() {
     if (!ziel) return;
     const d = ziel.dataset;
     if (d.schnellcheckId) zeigeAnsicht("check", { id: d.schnellcheckId });
-    else if (d.gedankeId) gedankeBearbeiten(d.gedankeId);
+    else if (d.gedankeId) {   // fertig sortiert: Ergebnis zeigen, sonst bearbeiten
+      const g = daten.gedanken.find((x) => x.id === d.gedankeId);
+      if (g?.sortierung?.fertig) zeigeAnsicht("sortieren", { id: g.id }); else gedankeBearbeiten(d.gedankeId);
+    }
     else if (d.eintragId) altesLoeschen("eintraege", d.eintragId, "Diesen alten Eintrag");
     else if (d.kurzcheckId) altesLoeschen("kurzchecks", d.kurzcheckId, "Diesen alten Kurz-Check");
   });

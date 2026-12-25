@@ -1,15 +1,16 @@
 // ============================================================
 // Backup: alle Daten als JSON-Datei speichern und wieder laden.
 //
-// Format 5 (ab App-Version 7):
-// { app: "feel", format: 5, appVersion, exportiert,
+// Format 6 (ab App-Version 8, Gedanken können eine "sortierung" haben):
+// { app: "feel", format: 6, appVersion, exportiert,
 //   schnellchecks: [...], gedanken: [...], experimente: [...], saetze: [...],
-//   rueckblicke: [...],                             ← neu in Format 5
+//   rueckblicke: [...],                             ← ab Format 5
 //   eintraege: [...], kurzchecks: [...],            ← alte Daten aus Version 1–5
 //   einstellungen: { eigeneWoerter, gruebelzeit, darstellung } }
 //
 // Laden versteht auch alle älteren Backups:
-//   Format 4 (App-Version 6): wie oben, ohne rueckblicke
+//   Format 5 (App-Version 7): wie oben, ohne sortierung
+//   Format 4 (App-Version 6): zusätzlich ohne rueckblicke
 //   { format: 2 oder 3, eintraege: [...], checks: [...] }
 //   { eintraege: [...] }   (ohne Checks)
 //   [ ... ]                (nur eine Liste von Einträgen)
@@ -59,6 +60,18 @@ function ergebnisPruefen(e) {
   return { vorher: zahl(e.vorher), ersteMinuten: zahl(e.ersteMinuten), danach: zahl(e.danach) };
 }
 
+function sortierungPruefen(s) {
+  return {
+    ...s,
+    schritt: Number.isInteger(s.schritt) && s.schritt >= 1 && s.schritt <= 6 ? s.schritt : 1,
+    glaubeVorher: zahl(s.glaubeVorher), glaubeNachher: zahl(s.glaubeNachher),
+    befuerchtung: text(s.befuerchtung), rat: text(s.rat), realistisch: text(s.realistisch),
+    kannTun: ["ja", "nein"].includes(s.kannTun) ? s.kannTun : null,
+    naechsterSchritt: text(s.naechsterSchritt), schrittDatum: datumOk(s.schrittDatum) ? s.schrittDatum : "",
+    ausgang: text(s.ausgang), fertig: typeof s.fertig === "string" ? s.fertig : null,
+  };
+}
+
 // Pro Bereich: gibt den bereinigten Datensatz zurück oder null (unlesbar)
 const PRUEFEN = {
   eintraege: (e) => hatId(e) && zeitOk(e.zeit) && {
@@ -81,12 +94,17 @@ const PRUEFEN = {
     koerper: textListe(s.koerper), situation: text(s.situation), gedanke: text(s.gedanke),
     besprechung: objektOderNull(s.besprechung),
   },
-  gedanken: (g) => hatId(g) && zeitOk(g.zeit) && typeof g.text === "string" && {
-    ...g,
-    thema: text(g.thema), status: aus(STATUS_TEXT, g.status, "offen"), dauer: aus(DAUER_TEXT, g.dauer),
-    konnteStoppen: typeof g.konnteStoppen === "boolean" ? g.konnteStoppen : null,
-    experimentId: typeof g.experimentId === "string" ? g.experimentId : null,
-    geprueftAm: typeof g.geprueftAm === "string" ? g.geprueftAm : null,
+  gedanken: (g) => {
+    if (!hatId(g) || !zeitOk(g.zeit) || typeof g.text !== "string") return null;
+    const { sortierung, ...rest } = g;
+    return {
+      ...rest,
+      thema: text(g.thema), status: aus(STATUS_TEXT, g.status, "offen"), dauer: aus(DAUER_TEXT, g.dauer),
+      konnteStoppen: typeof g.konnteStoppen === "boolean" ? g.konnteStoppen : null,
+      experimentId: typeof g.experimentId === "string" ? g.experimentId : null,
+      geprueftAm: typeof g.geprueftAm === "string" ? g.geprueftAm : null,
+      ...(objektOderNull(sortierung) ? { sortierung: sortierungPruefen(sortierung) } : {}),
+    };
   },
   experimente: (x) => hatId(x) && typeof x.was === "string" && zeitOk(x.termin) && Array.isArray(x.skalen) && {
     ...x,

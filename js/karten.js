@@ -57,7 +57,8 @@ export function kurzcheckChip(c) {
 
 // Geparkter Gedanke als Zeile
 export function gedankeZeile(g) {
-  const extra = [g.thema, STATUS_TEXT[g.status], DAUER_TEXT[g.dauer],
+  const extra = [g.thema, STATUS_TEXT[g.status], g.sortierung && !g.sortierung.fertig ? "Sortieren angefangen" : "",
+    DAUER_TEXT[g.dauer],
     g.konnteStoppen === true ? "konnte stoppen" : g.konnteStoppen === false ? "konnte nicht stoppen" : ""]
     .filter(Boolean).join(" · ");
   return `

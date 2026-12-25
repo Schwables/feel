@@ -61,7 +61,7 @@
     <div id="start-hinweise"></div>
     <div class="start-knoepfe">
       <button type="button" id="btn-schnellcheck" class="gross-knopf akzent">Schnell-Check<small></small></button>
-      <button type="button" id="btn-parken" class="gross-knopf eigen">Gedanke parken<small>ein Satz – später zur Grübelzeit anschauen</small></button>
+      <button type="button" id="btn-parken" class="gross-knopf eigen">Gedanken sortieren<small>ein Satz parken, gleich oder später sortieren</small></button>
       <button type="button" id="btn-rueckblick" class="gross-knopf neutral">Abendrückblick<small>getan, stolz, dankbar</small></button>
     </div>
     <button type="button" id="gedanken-zaehler" class="zaehler"></button>
@@ -177,6 +177,39 @@
         <button type="submit" class="knopf haupt">Speichern</button>
       </div>
     </form>
+  </section>
+
+  <!-- ===== Gedanken sortieren: ein Schritt pro Bildschirm, danach das Ergebnis ===== -->
+  <section id="ansicht-sortieren" class="ansicht" hidden>
+    <header class="kopf">
+      <h1>Gedanken sortieren</h1>
+      <button type="button" id="btn-so-spaeter" class="text-knopf">Später weiter</button>
+    </header>
+
+    <form id="so-formular" novalidate autocomplete="off">
+      <p id="so-nummer" class="leise"></p>
+      <h2 id="so-frage" class="so-frage"></h2>
+      <p id="so-hilfe" class="leise"></p>
+      <div id="so-eingabe" class="feld"></div>
+      <div class="aktionen-unten so-knoepfe">
+        <button type="button" id="btn-so-zurueck" class="knopf">Zurück</button>
+        <button type="submit" id="btn-so-weiter" class="knopf haupt">Weiter</button>
+      </div>
+    </form>
+
+    <div id="so-ergebnis" hidden>
+      <div id="so-gedanke" class="karte"></div>
+      <h2 class="abschnitt">Was ist realistisch?</h2>
+      <p id="so-realistisch" class="so-antwort"></p>
+      <h2 class="abschnitt">Kann ich gerade etwas tun?</h2>
+      <p id="so-tun-text" class="so-antwort"></p>
+      <div class="feld so-spaeter">
+        <label for="so-ausgang">Wie ist es wirklich ausgegangen?</label>
+        <textarea id="so-ausgang" rows="3"></textarea>
+        <p class="hinweis">Wird beim Schreiben gespeichert.</p>
+      </div>
+      <button type="button" id="btn-so-bearbeiten" class="text-knopf">Thema ändern oder löschen</button>
+    </div>
   </section>
 
   <!-- ===== Abendrückblick (neu oder bearbeiten) ===== -->
@@ -496,12 +529,22 @@
         <button type="button" class="option" data-wert="nein"><strong>nein</strong></button>
       </div>
     </details>
+    <button type="button" id="btn-park-sortieren" class="knopf breit" hidden>Sortieren</button>
     <button type="button" id="btn-park-loeschen" class="text-knopf gefahr" hidden>Gedanke löschen</button>
     <div class="paar">
       <button type="button" id="btn-park-abbrechen" class="knopf">Abbrechen</button>
       <button type="submit" id="park-speichern" class="knopf haupt">Parken</button>
     </div>
   </form>
+  <!-- nach dem Parken: Der Gedanke ist schon gespeichert -->
+  <div id="park-danach" hidden>
+    <h2>Geparkt ✓</h2>
+    <p id="park-danach-text" class="park-danach-text"></p>
+    <div class="zwei">
+      <button type="button" id="btn-park-spaeter" class="knopf">Später</button>
+      <button type="button" id="btn-park-jetzt" class="knopf">Jetzt sortieren</button>
+    </div>
+  </div>
 </dialog>
 
 <div id="meldung" class="meldung" role="status" aria-live="polite"></div>

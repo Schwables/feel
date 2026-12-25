@@ -6,15 +6,20 @@ Alles bleibt im Browser auf dem Handy. Es gibt keinen Server, kein Konto, kein T
 
 ## So wird Feel benutzt
 
-- **Start**: großer Knopf **Schnell-Check** und großer Knopf **Gedanke parken**, darunter der Tageszähler
+- **Start**: große Knöpfe **Schnell-Check**, **Gedanken sortieren** und **Abendrückblick**, darunter der Tageszähler
   der geparkten Gedanken und alles von heute. Hinweiskarten erscheinen, wenn die Grübelzeit da ist oder ein
   Experiment ausgewertet werden kann. ⚙ oben rechts öffnet die Einstellungen.
 - **Schnell-Check**: Gefühle antippen, für jedes eine Zahl 0–100 setzen (Pflicht – ohne Zahl kein Speichern),
   Körper-Chips, Situation, eingeklappt „Gedanke (wörtlich)“ und „Besprechung mit eigenem Punkt“
   (angesprochen ja/nein · Zeitpunkt · Vorbereitung). Die Zeit läuft mit, bis etwas eingegeben ist.
-- **Gedanke parken**: ein Satz, optional ein Thema, optional Dauer und „konnte stoppen“.
+- **Gedanken sortieren**, Stufe 1 (Parken): ein Satz, optional ein Thema, optional Dauer und „konnte stoppen“.
+  Danach **Später** oder **Jetzt sortieren**.
+  Stufe 2 (Sortieren): sechs Schritte, je ein Bildschirm. Nur der Gedanke ist Pflicht, jede Eingabe wird sofort
+  gespeichert, **Später weiter** hört auf und merkt sich die Stelle. Ein Durchgang pro Gedanke: Danach öffnet sich
+  das Ergebnis (Schritt 4 und 5), ergänzbar bleibt „Wie ist es wirklich ausgegangen?“.
 - **Grübelzeit** (Standard 18:00, 15 Minuten): die geparkten Gedanken des Tages und ältere, die noch warten.
-  Pro Gedanke: noch wichtig / erledigt / hat sich erledigt / → Experiment.
+  Pro Gedanke: Sortieren / noch wichtig / erledigt / hat sich erledigt / → Experiment.
+  Fertig sortierte Gedanken warten nicht mehr; „noch wichtig“ holt sie zurück.
 - **Abendrückblick**: einer pro Tag, fünf kurze Felder „Das habe ich heute getan / darauf bin ich stolz“ und eins
   „Dafür bin ich dankbar“. Ein ausgefülltes Feld reicht. Bis 4 Uhr nachts ist der Vortag vorgeschlagen, das Datum
   ist änderbar. **Woche ansehen** zeigt alle Punkte von Montag bis Sonntag untereinander.
@@ -41,7 +46,7 @@ Alles bleibt im Browser auf dem Handy. Es gibt keinen Server, kein Konto, kein T
 | `js/umzug.js` | Migration der gespeicherten Daten (z. B. localStorage → IndexedDB) |
 | `js/version.js` | App-Version und Datenversion |
 | `js/navigation.js` | welche Ansicht sichtbar ist, Zurück-Geste |
-| `js/start.js`, `js/schnellcheck.js`, `js/gruebeln.js`, `js/rueckblick.js`, `js/experimente.js`, `js/saetze.js`, `js/liste.js`, `js/export.js`, `js/einstellungen.js` | je eine Ansicht bzw. ein Bereich |
+| `js/start.js`, `js/schnellcheck.js`, `js/gruebeln.js`, `js/sortieren.js`, `js/rueckblick.js`, `js/experimente.js`, `js/saetze.js`, `js/liste.js`, `js/export.js`, `js/einstellungen.js` | je eine Ansicht bzw. ein Bereich |
 | `js/backup.js` | JSON-Backup speichern und laden |
 | `js/woerter.js` | Gefühls- und Körperlisten, Besprechungswörter, alte Formate übersetzen |
 | `js/karten.js` | wie ein Datensatz in Listen aussieht |
@@ -54,12 +59,12 @@ Alles liegt in der IndexedDB-Datenbank **feel** (ab App-Version 6):
 | Bereich | Inhalt |
 |---|---|
 | `schnellchecks` | `{ zeit, gefuehle: [{ wort, zahl }], koerper, situation, gedanke, besprechung }` |
-| `gedanken` | `{ zeit, text, thema, status, geprueftAm, dauer, konnteStoppen, experimentId }` |
+| `gedanken` | `{ zeit, text, thema, status, geprueftAm, dauer, konnteStoppen, experimentId }`, ab Version 8 bei sortierten zusätzlich `sortierung: { schritt, glaubeVorher, befuerchtung, rat, realistisch, kannTun, naechsterSchritt, schrittDatum, glaubeNachher, ausgang, begonnen, fertig }` |
 | `experimente` | `{ was, termin, kriterium, skalen: [{ name, vorhersage: { von, bis }, ergebnis }], erfuellt, notiz, ausgewertet }` |
 | `saetze` | `{ text }` |
 | `rueckblicke` | `{ datum, punkte: [bis zu 5], dankbar }`, höchstens einer pro Tag (ab Version 7) |
 | `eintraege`, `kurzchecks` | ausführliche Einträge und Kurz-Checks aus Version 1–5, unverändert |
-| `einstellungen` | eigene Wörter, Grübelzeit, Erinnerung, Darstellung, Entwürfe, Datenversion (5) |
+| `einstellungen` | eigene Wörter, Grübelzeit, Erinnerung, Darstellung, Entwürfe, Datenversion (6) |
 | `sicherungen` | wörtliche Kopie des alten localStorage von vor dem Umzug |
 
 Besprechungen aus älteren Versionen („ja/nein · früh/spät · Stellschraube 1/2/3“ bzw. „in den ersten 10 Minuten /
@@ -72,6 +77,8 @@ Farbe beim Start nicht aufblitzt.
 
 Version 7 legt nur den Bereich `rueckblicke` neu an und bietet vorher ebenfalls eine Sicherung an. Danach kann
 Version 6 die Datenbank nicht mehr öffnen; die Sicherung lässt sich aber in beide Versionen laden.
+
+Version 8 ergänzt nur das Feld `sortierung`; bereits geparkte Gedanken bleiben unverändert.
 
 ## Einrichtung auf GitHub Pages (einmalig)
 

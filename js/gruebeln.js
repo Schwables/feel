@@ -1,10 +1,13 @@
 // ============================================================
-// Grübelaufschub: Gedanken parken und zur festen Grübelzeit anschauen.
+// Gedanken parken (Stufe 1 von „Gedanken sortieren“) und zur festen
+// Grübelzeit anschauen. Stufe 2, das Sortieren, steht in sortieren.js.
 //
 // Ein geparkter Gedanke:
-// { id, zeit, text, thema, status, geprueftAm, dauer, konnteStoppen, experimentId, erstellt }
+// { id, zeit, text, thema, status, geprueftAm, dauer, konnteStoppen, experimentId, erstellt,
+//   sortierung (nur wenn angefangen, siehe sortieren.js) }
 //   status: "offen" (noch nicht angeschaut) | "wichtig" (noch wichtig) | "erledigt"
 //           | "hatSich" (hat sich erledigt) | "experiment" (als Experiment angelegt)
+//           | "sortiert" (fertig sortiert, wartet nicht mehr)
 //   geprueftAm: Tag, an dem der Status zuletzt gesetzt wurde
 //
 // Zur Grübelzeit "warten": alle offenen Gedanken und die, die an einem
@@ -57,7 +60,13 @@ function letzteThemen(max = 8) {
   return [...new Set(sortiert.map((g) => g.thema).filter(Boolean))].slice(0, max);
 }
 
+// Was der Knopf zum Sortieren bei diesem Gedanken anbietet
+const sortierKnopfText = (g) =>
+  (g.sortierung?.fertig ? "Ergebnis ansehen" : g.sortierung ? "Weiter sortieren" : "Sortieren");
+
 // ---------- Dialog "Gedanke parken" ----------
+// Nach dem Parken wechselt der Dialog vom Formular zur Frage „Später“ oder „Jetzt sortieren“.
+// Der Gedanke ist da schon gespeichert – Schließen heißt einfach „Später“.
 let bearbeitetId = null;
 let auswahl = { dauer: null, konnteStoppen: null };
 
@@ -83,6 +92,10 @@ export function gedankeParken(id = null) {
   $("#park-titel").textContent = g ? "Gedanke bearbeiten" : "Gedanke parken";
   $("#park-speichern").textContent = g ? "Speichern" : "Parken";
   $("#btn-park-loeschen").hidden = !g;
+  $("#btn-park-sortieren").hidden = !g || Boolean(g.sortierung?.fertig);
+  if (g) $("#btn-park-sortieren").textContent = sortierKnopfText(g);
+  $("#park-formular").hidden = false;
+  $("#park-danach").hidden = true;
   $("#park-hinweis").hidden = true;
   $("#p-text").value = g?.text ?? "";
   $("#p-thema").value = g?.thema ?? "";
@@ -94,15 +107,17 @@ export function gedankeParken(id = null) {
 }
 export const gedankeBearbeiten = (id) => gedankeParken(id);
 
-async function parkSpeichern() {
+// Speichert den Inhalt des Dialogs. Gibt den Gedanken zurück oder null, wenn es nicht ging.
+async function gedankeAusDialogSpeichern() {
   const text = $("#p-text").value.trim();
   if (!text) {
     $("#park-hinweis").hidden = false;   // eine Meldung unten wäre vom Dialog verdeckt
     $("#p-text").focus();
-    return;
+    return null;
   }
   const vorher = daten.gedanken.find((x) => x.id === bearbeitetId);
   const g = {
+    ...(vorher ?? {}),                   // auch die Sortierung bleibt erhalten
     id: vorher?.id ?? neueId(),
     zeit: vorher?.zeit ?? jetztLokal(),
     text,
@@ -115,11 +130,35 @@ async function parkSpeichern() {
     erstellt: vorher?.erstellt ?? jetztIso(),
     ...(vorher ? { geaendert: jetztIso() } : {}),
   };
-  if (!(await speichern("gedanken", g))) return;
+  if (!(await speichern("gedanken", g))) return null;
   dauerhaftAnfragen();
-  $("#park-dialog").close();
+  return g;
+}
+
+let speichertGerade = false;   // doppeltes Antippen soll nicht zweimal parken
+async function parkSpeichern() {
+  if (speichertGerade) return;
+  speichertGerade = true;
+  const bearbeiten = Boolean(bearbeitetId);
+  const g = await gedankeAusDialogSpeichern();
+  speichertGerade = false;
+  if (!g) return;
   neuZeichnen();
-  meldung(vorher ? "Gespeichert ✓" : "Geparkt ✓");
+  if (bearbeiten) {
+    $("#park-dialog").close();
+    meldung("Gespeichert ✓");
+    return;
+  }
+  bearbeitetId = g.id;
+  document.activeElement?.blur();        // Tastatur schließen
+  $("#park-formular").hidden = true;
+  $("#park-danach").hidden = false;
+  $("#park-danach-text").textContent = `„${g.text}“`;
+}
+
+function sortierenOeffnen(id) {
+  $("#park-dialog").close();
+  zeigeAnsicht("sortieren", { id });
 }
 
 // ---------- Ansicht "Grübelzeit" ----------
@@ -139,6 +178,7 @@ function gedankeKarte(g) {
       <div class="karte-kopf"><span class="karte-zeit">${esc(extra)}</span>
         <button type="button" class="text-knopf" data-aktion="bearbeiten">bearbeiten</button></div>
       <div class="optionen">
+        <button type="button" class="option breit" data-aktion="sortieren"><strong>${sortierKnopfText(g)}</strong></button>
         ${knopf("wichtig", "noch wichtig")}${knopf("erledigt", "erledigt")}
         ${knopf("hatSich", "hat sich erledigt")}
         ${g.status === "experiment"
@@ -207,7 +247,8 @@ function gruebelnZeichnen() {
 async function statusSetzen(id, status) {
   const g = daten.gedanken.find((x) => x.id === id);
   if (!g) return;
-  const neu = istGewaehlt(g, status) ? "offen" : status;   // nochmal antippen hebt auf
+  const ohne = g.sortierung?.fertig ? "sortiert" : "offen";
+  const neu = istGewaehlt(g, status) ? ohne : status;      // nochmal antippen hebt auf
   await speichern("gedanken", { ...g, status: neu, geprueftAm: neu === "offen" ? null : heuteIso(), geaendert: jetztIso() });
   gruebelnZeichnen();
 }
@@ -292,6 +333,12 @@ export function gruebelnEinrichten() {
   const dialog = $("#park-dialog");
   $("#park-formular").addEventListener("submit", (ev) => { ev.preventDefault(); parkSpeichern(); });
   $("#btn-park-abbrechen").addEventListener("click", () => dialog.close());
+  $("#btn-park-spaeter").addEventListener("click", () => dialog.close());
+  $("#btn-park-jetzt").addEventListener("click", () => sortierenOeffnen(bearbeitetId));
+  $("#btn-park-sortieren").addEventListener("click", async () => {
+    const g = await gedankeAusDialogSpeichern();   // Änderungen im Dialog nicht verlieren
+    if (g) sortierenOeffnen(g.id);
+  });
   $("#p-text").addEventListener("keydown", (ev) => {
     if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); parkSpeichern(); }
   });
@@ -329,6 +376,7 @@ export function gruebelnEinrichten() {
     const ziel = ev.target.closest("[data-status], [data-aktion]");
     if (!ziel) return;
     if (ziel.dataset.aktion === "bearbeiten") gedankeParken(id);
+    else if (ziel.dataset.aktion === "sortieren") zeigeAnsicht("sortieren", { id });
     else if (ziel.dataset.aktion === "experiment") zeigeAnsicht("experiment", { gedankeId: id });
     else if (ziel.dataset.status && ziel.dataset.status !== "experiment") statusSetzen(id, ziel.dataset.status);
   });

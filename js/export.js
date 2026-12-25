@@ -174,6 +174,24 @@ function abschnitt3(d) {
 }
 
 // ---------- 4. Grübelaufschub ----------
+// Antworten eines sortierten Gedankens, eingerückt unter dem Gedanken; leere Felder als "–"
+function sortierungZeilen(s) {
+  let tun = "–";
+  if (s.kannTun === "nein") tun = "nein";
+  if (s.kannTun === "ja") {
+    tun = `ja – ${oderStrich(s.naechsterSchritt)}${s.schrittDatum ? ` (${tagText(s.schrittDatum)})` : ""}`;
+  }
+  return [
+    ...(s.fertig ? [] : ["Sortieren: noch nicht abgeschlossen"]),
+    `Glaube ich: vorher ${s.glaubeVorher ?? "–"}, nachher ${s.glaubeNachher ?? "–"}`,
+    `Befürchtung: ${oderStrich(s.befuerchtung)}`,
+    `Rat an einen Freund: ${oderStrich(s.rat)}`,
+    `Realistisch: ${oderStrich(s.realistisch)}`,
+    `Kann ich etwas tun: ${tun}`,
+    `Ausgang: ${oderStrich(s.ausgang)}`,
+  ].map((z) => `  - ${z}`).join("\n");
+}
+
 function abschnitt4(d, zr) {
   const g = d.gedanken;
   if (!g.length) return "## 4. Grübelaufschub\n\n_Keine geparkten Gedanken im Zeitraum._";
@@ -191,7 +209,7 @@ function abschnitt4(d, zr) {
     return `${kurzTag(t)}: ${amTag}`;
   });
   const status = zaehle(g, (x) => x.status);
-  const stand = ["erledigt", "wichtig", "hatSich", "experiment", "offen"].filter((s) => status.get(s))
+  const stand = ["erledigt", "wichtig", "hatSich", "experiment", "sortiert", "offen"].filter((s) => status.get(s))
     .map((s) => `${STATUS_TEXT[s]} ${status.get(s)} (${prozent(status.get(s), g.length)} %)`);
   const dauer = zaehle(g, (x) => x.dauer ?? "ohne");
   const stoppen = zaehle(g, (x) => (x.konnteStoppen === true ? "ja" : x.konnteStoppen === false ? "nein" : "ohne"));
@@ -199,7 +217,7 @@ function abschnitt4(d, zr) {
     ...(m.get("ohne") ? [`ohne Angabe ${m.get("ohne")}`] : [])].join(" · ");
 
   const liste = g.map((x) => `- ${kurzTag(tagVon(x.zeit))} ${uhrzeit(x.zeit)}${x.thema ? ` · ${einzeilig(x.thema)}` : ""} · ${
-    zitat(x.text)} → ${STATUS_TEXT[x.status]}`);
+    zitat(x.text)} → ${STATUS_TEXT[x.status]}${x.sortierung ? `\n${sortierungZeilen(x.sortierung)}` : ""}`);
 
   return [
     "## 4. Grübelaufschub",

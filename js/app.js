@@ -10,6 +10,7 @@ import { navigationStarten, zeigeAnsicht } from "./navigation.js";
 import { startEinrichten } from "./start.js";
 import { schnellcheckEinrichten } from "./schnellcheck.js";
 import { gruebelnEinrichten } from "./gruebeln.js";
+import { sortierenEinrichten } from "./sortieren.js";
 import { experimenteEinrichten } from "./experimente.js";
 import { saetzeEinrichten } from "./saetze.js";
 import { rueckblickEinrichten } from "./rueckblick.js";
@@ -19,13 +20,13 @@ import { bestandText, darstellungAnwenden, einstellungenEinrichten } from "./ein
 
 // ---------- Umzug-Bildschirm ----------
 // Wird gezeigt, bevor am Speicher etwas geändert wird: Erst eine Sicherung anbieten, dann
-// umziehen (aus dem alten localStorage) bzw. umbauen (neuer Bereich in der Datenbank).
+// umziehen (aus dem alten localStorage) bzw. erweitern (es kommt nur etwas dazu).
 function umzugTexte(plan) {
-  if (plan.art === "neuer-bereich") {
+  if (plan.art === "erweiterung") {
     return {
       titel: "Feel wird erweitert",
-      text: "Der Abendrückblick bekommt in der Datenbank einen eigenen Bereich. Deine vorhandenen Einträge "
-        + "bleiben dabei, wie sie sind. Leg zur Sicherheit trotzdem zuerst ein Backup an.",
+      text: "Gedanken lassen sich jetzt sortieren, dafür speichert Feel mehr als bisher. Deine vorhandenen Einträge "
+        + "bleiben, wie sie sind. Leg zur Sicherheit trotzdem zuerst ein Backup an.",
       start: "2. Umbau starten",
       zahlen: `Gespeichert: ${bestandText()}.`,
       sicherung: backupObjekt(),
@@ -125,7 +126,7 @@ async function start() {
 
   const plan = umzugPruefen();
   if (plan?.art === "neu" || plan?.leer) await umzugAusfuehren(plan);   // nichts zu sichern
-  else if (plan?.art === "localStorage" || plan?.art === "neuer-bereich") await umzugBildschirm(plan);
+  else if (plan?.art === "localStorage" || plan?.art === "erweiterung") await umzugBildschirm(plan);
   if (plan?.art === "zu-neu") {
     alert("Die gespeicherten Daten stammen aus einer neueren Feel-Version. Bitte die App aktualisieren.");
   }
@@ -138,6 +139,7 @@ async function start() {
   startEinrichten();
   schnellcheckEinrichten();
   gruebelnEinrichten();
+  sortierenEinrichten();
   experimenteEinrichten();
   saetzeEinrichten();
   rueckblickEinrichten();

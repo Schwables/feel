@@ -15,7 +15,7 @@ let aktuell = { ansicht: null, parameter: null };
 
 // Unteransichten gehören zu einem Reiter (für die Markierung unten)
 const REITER_VON = {
-  check: "start", gruebeln: "start", rueckblick: "start", woche: "start", einstellungen: "start",
+  check: "start", gruebeln: "start", sortieren: "start", rueckblick: "start", woche: "start", einstellungen: "start",
   experiment: "experimente", auswerten: "experimente",
 };
 
@@ -45,6 +45,16 @@ export function zeigeAnsicht(name, parameter = null) {
 export function zurueck(ersatz = "start") {
   if ((history.state?.tiefe ?? 0) > 0) history.back();
   else ersetzen(ersatz);
+}
+
+// Mehrere Schritte auf einmal zurück, bis zu einer bestimmten Tiefe im Verlauf –
+// z. B. um ein mehrseitiges Formular ganz zu verlassen
+export const aktuelleTiefe = () => history.state?.tiefe ?? 0;
+export function zurueckBis(tiefe) {
+  const schritte = aktuelleTiefe() - tiefe;
+  if (tiefe < 0) ersetzen("start");
+  else if (schritte > 0) history.go(-schritte);
+  else neuZeichnen();
 }
 
 // Aktuellen Schritt ersetzen (ohne neuen Eintrag im Verlauf)

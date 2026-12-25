@@ -125,7 +125,10 @@ export const STATUS_TEXT = {
   erledigt: "erledigt",
   hatSich: "hat sich erledigt",
   experiment: "als Experiment angelegt",
+  sortiert: "sortiert",
 };
+// Antwort „Nein“ auf „Kann ich gerade etwas tun?“ (dein eigener Satz)
+export const NICHTS_ZU_TUN = "Es ist gerade so. Ich muss es nicht gut finden.";
 export const DAUER_TEXT = { kurz: "kurz", bis5: "bis 5 min", laenger: "länger" };
 
 // ---------- Experimente ----------

@@ -317,6 +317,7 @@ button.karte, .karte[role=button] { cursor: pointer; }
 .gedanke-karte .karte-kopf { justify-content: space-between; flex-wrap: nowrap; align-items: center; margin-top: -6px; }
 .gedanke-karte .optionen { grid-template-columns: 1fr 1fr; }
 .gedanke-karte .option { min-height: 46px; padding: 8px 10px; text-align: center; font-size: .95rem; }
+.gedanke-karte .option.breit { grid-column: 1 / -1; }
 .timer {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   margin: 0 0 14px; padding: 10px 14px; border-radius: 14px; background: var(--flaeche);
@@ -346,6 +347,19 @@ dialog.blatt .warnung { margin: -4px 0 0; font-size: .9rem; }
 .bilanz-karte h2 { margin: 0 0 6px; font-size: .95rem; color: var(--text-leise); }
 .bilanz-karte ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
 .bilanz-karte li { font-size: .95rem; overflow-wrap: anywhere; }
+
+/* ---------- Gedanken sortieren ---------- */
+.park-danach-text { margin: 0 0 16px; font-style: italic; overflow-wrap: anywhere; }
+#so-nummer { margin: 0 0 14px; font-size: .9rem; }
+.so-frage { margin: 0 0 4px; font-size: 1.3rem; line-height: 1.3; }
+#so-hilfe { margin: 0 0 14px; }
+.so-satz { margin: 16px 0 0; padding: 14px 16px; border-radius: 14px; background: var(--flaeche); }
+.so-zitat { margin: 0 0 14px; font-style: italic; overflow-wrap: anywhere; }
+.so-knoepfe { display: grid; grid-auto-columns: 1fr; grid-auto-flow: column; gap: 8px; }
+.so-knoepfe .knopf { min-height: 56px; }
+.so-antwort { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.so-spaeter { margin-top: 28px; }
+.so-spaeter .hinweis { margin-top: 6px; }
 
 /* ---------- Abendrückblick und Wochenübersicht ---------- */
 .r-tag { display: flex; align-items: center; gap: 10px; min-height: 44px; }

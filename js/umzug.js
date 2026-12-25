@@ -7,14 +7,15 @@
 // Der alte localStorage bleibt unverändert stehen, als zweite Absicherung.
 // Zusätzlich landet eine wörtliche Kopie im Bereich "sicherungen".
 //
-// Datenversion 5 bringt nur einen neuen Bereich für den Abendrückblick.
+// Datenversion 5 bringt nur einen neuen Bereich für den Abendrückblick,
+// Datenversion 6 nur ein zusätzliches Feld für neu sortierte Gedanken.
 // Dabei wird kein vorhandener Datensatz geändert oder kopiert.
 //
 // Vor jedem Umzug zeigt app.js einen Bildschirm, auf dem zuerst eine
 // Sicherung (JSON-Datei) gespeichert werden kann.
 //
 // Spätere Umbauten der Datenstruktur kommen als weiterer Schritt in
-// umzugPruefen() und umzugAusfuehren() dazu, z. B. "von 5 auf 6".
+// umzugPruefen() und umzugAusfuehren() dazu, z. B. "von 6 auf 7".
 // ============================================================
 import {
   aufbauErneuern, aufbauVeraltet, BEREICHE, daten, einstellungen, vieleSpeichern, zaehlen,
@@ -68,8 +69,8 @@ export function umzugPruefen() {
     return alt.vorhanden ? { art: "localStorage", alt } : { art: "neu" };
   }
   if (version > DATEN_VERSION) return { art: "zu-neu", version };
-  // Version 4: Es fehlt nur der Bereich für den Abendrückblick
-  return { art: "neuer-bereich", leer: BEREICHE.every((b) => daten[b].length === 0) };
+  // Version 4 oder 5: Es kommt nur etwas dazu, Vorhandenes bleibt, wie es ist
+  return { art: "erweiterung", leer: BEREICHE.every((b) => daten[b].length === 0) };
 }
 
 // Sicherung des alten Stands im bisherigen Backup-Format 3.
@@ -116,7 +117,7 @@ function entwurfUebernehmen(e) {
 // dann ist in IndexedDB nichts verändert (eine einzige Transaktion).
 export async function umzugAusfuehren(plan, { sicherungGespeichert = false } = {}) {
   const jetzt = jetztIso();
-  if (plan.art === "neuer-bereich") {
+  if (plan.art === "erweiterung") {
     const vorher = JSON.stringify(daten);
     if (aufbauVeraltet()) await aufbauErneuern();
     if (JSON.stringify(daten) !== vorher) throw new Error("Die Daten sehen nach dem Umbau anders aus als vorher.");
