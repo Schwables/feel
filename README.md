@@ -15,14 +15,18 @@ Alles bleibt im Browser auf dem Handy. Es gibt keinen Server, kein Konto, kein T
 - **Gedanke parken**: ein Satz, optional ein Thema, optional Dauer und „konnte stoppen“.
 - **Grübelzeit** (Standard 18:00, 15 Minuten): die geparkten Gedanken des Tages und ältere, die noch warten.
   Pro Gedanke: noch wichtig / erledigt / hat sich erledigt / → Experiment.
+- **Abendrückblick**: einer pro Tag, fünf kurze Felder „Das habe ich heute getan / darauf bin ich stolz“ und eins
+  „Dafür bin ich dankbar“. Ein ausgefülltes Feld reicht. Bis 4 Uhr nachts ist der Vortag vorgeschlagen, das Datum
+  ist änderbar. **Woche ansehen** zeigt alle Punkte von Montag bis Sonntag untereinander.
+  Keine Zähler, keine Hinweise auf Tage ohne Rückblick.
 - **Experimente**: Was steht an, wann, Vorhersage auf einer oder mehreren Skalen (Zahl oder Spanne),
   beobachtbares Kriterium. Auswerten mit Ergebnis (optional vorher / erste Minuten / danach).
   Beim Anlegen zeigt die Karte „Deine letzten Experimente“ die letzten fünf abgeschlossenen.
 - **Sätze**: eigene Liste, nur in diesem Reiter.
 - **Liste**: alles nach Tagen. Schnell-Checks und Gedanken lassen sich bearbeiten,
   alte Einträge und Kurz-Checks aus Version 1–5 nur noch ansehen und löschen.
-- **Export**: Wochenexport als Markdown (Schnell-Checks, Kurzstatistik, Experimente, Grübelaufschub)
-  und das **Backup** als JSON-Datei.
+- **Export**: Wochenexport als Markdown (Schnell-Checks, Kurzstatistik, Experimente, Grübelaufschub und,
+  falls es im Zeitraum Rückblicke gibt, Abendrückblick) und das **Backup** als JSON-Datei.
 
 ## Aufbau
 
@@ -37,7 +41,7 @@ Alles bleibt im Browser auf dem Handy. Es gibt keinen Server, kein Konto, kein T
 | `js/umzug.js` | Migration der gespeicherten Daten (z. B. localStorage → IndexedDB) |
 | `js/version.js` | App-Version und Datenversion |
 | `js/navigation.js` | welche Ansicht sichtbar ist, Zurück-Geste |
-| `js/start.js`, `js/schnellcheck.js`, `js/gruebeln.js`, `js/experimente.js`, `js/saetze.js`, `js/liste.js`, `js/export.js`, `js/einstellungen.js` | je eine Ansicht bzw. ein Bereich |
+| `js/start.js`, `js/schnellcheck.js`, `js/gruebeln.js`, `js/rueckblick.js`, `js/experimente.js`, `js/saetze.js`, `js/liste.js`, `js/export.js`, `js/einstellungen.js` | je eine Ansicht bzw. ein Bereich |
 | `js/backup.js` | JSON-Backup speichern und laden |
 | `js/woerter.js` | Gefühls- und Körperlisten, Besprechungswörter, alte Formate übersetzen |
 | `js/karten.js` | wie ein Datensatz in Listen aussieht |
@@ -53,8 +57,9 @@ Alles liegt in der IndexedDB-Datenbank **feel** (ab App-Version 6):
 | `gedanken` | `{ zeit, text, thema, status, geprueftAm, dauer, konnteStoppen, experimentId }` |
 | `experimente` | `{ was, termin, kriterium, skalen: [{ name, vorhersage: { von, bis }, ergebnis }], erfuellt, notiz, ausgewertet }` |
 | `saetze` | `{ text }` |
+| `rueckblicke` | `{ datum, punkte: [bis zu 5], dankbar }`, höchstens einer pro Tag (ab Version 7) |
 | `eintraege`, `kurzchecks` | ausführliche Einträge und Kurz-Checks aus Version 1–5, unverändert |
-| `einstellungen` | eigene Wörter, Grübelzeit, Erinnerung, Darstellung, Entwurf, Datenversion (4) |
+| `einstellungen` | eigene Wörter, Grübelzeit, Erinnerung, Darstellung, Entwürfe, Datenversion (5) |
 | `sicherungen` | wörtliche Kopie des alten localStorage von vor dem Umzug |
 
 Besprechungen aus älteren Versionen („ja/nein · früh/spät · Stellschraube 1/2/3“ bzw. „in den ersten 10 Minuten /
@@ -64,6 +69,9 @@ Bis Version 5 lag alles im localStorage (`feel.eintraege.v1`, `feel.checks.v1`, 
 Version 6 bietet Feel zuerst eine Sicherung an und kopiert dann alles nach IndexedDB. Der alte localStorage
 bleibt als zusätzliche Absicherung stehen. Nur `feel.darstellung` wird weiter dort gespiegelt, damit die
 Farbe beim Start nicht aufblitzt.
+
+Version 7 legt nur den Bereich `rueckblicke` neu an und bietet vorher ebenfalls eine Sicherung an. Danach kann
+Version 6 die Datenbank nicht mehr öffnen; die Sicherung lässt sich aber in beide Versionen laden.
 
 ## Einrichtung auf GitHub Pages (einmalig)
 

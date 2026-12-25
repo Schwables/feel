@@ -15,7 +15,7 @@ let aktuell = { ansicht: null, parameter: null };
 
 // Unteransichten gehören zu einem Reiter (für die Markierung unten)
 const REITER_VON = {
-  check: "start", gruebeln: "start", einstellungen: "start",
+  check: "start", gruebeln: "start", rueckblick: "start", woche: "start", einstellungen: "start",
   experiment: "experimente", auswerten: "experimente",
 };
 

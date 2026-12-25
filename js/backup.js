@@ -1,13 +1,15 @@
 // ============================================================
 // Backup: alle Daten als JSON-Datei speichern und wieder laden.
 //
-// Format 4 (ab App-Version 6):
-// { app: "feel", format: 4, appVersion, exportiert,
+// Format 5 (ab App-Version 7):
+// { app: "feel", format: 5, appVersion, exportiert,
 //   schnellchecks: [...], gedanken: [...], experimente: [...], saetze: [...],
+//   rueckblicke: [...],                             ← neu in Format 5
 //   eintraege: [...], kurzchecks: [...],            ← alte Daten aus Version 1–5
 //   einstellungen: { eigeneWoerter, gruebelzeit, darstellung } }
 //
 // Laden versteht auch alle älteren Backups:
+//   Format 4 (App-Version 6): wie oben, ohne rueckblicke
 //   { format: 2 oder 3, eintraege: [...], checks: [...] }
 //   { eintraege: [...] }   (ohne Checks)
 //   [ ... ]                (nur eine Liste von Einträgen)
@@ -17,15 +19,18 @@
 import { $, anzahlText, heuteIso, herunterladen, jetztIso, meldung, tagText, datumIso } from "./hilfen.js";
 import { BEREICHE, daten, einstellungen, einstellungSetzen, vieleSpeichern } from "./speicher.js";
 import { APP_VERSION, DATEN_VERSION } from "./version.js";
-import { DAUER_TEXT, ERFUELLT_TEXT, STATUS_TEXT } from "./woerter.js";
+import { BEREICH_NAMEN, DAUER_TEXT, ERFUELLT_TEXT, STATUS_TEXT } from "./woerter.js";
+import { ANZAHL_FELDER, rueckblickId } from "./rueckblick.js";
 
 const UEBERNOMMENE_EINSTELLUNGEN = ["eigeneWoerter", "gruebelzeit", "darstellung"];
 
+// "format" ist die Version der gespeicherten Daten. Vor einem Umbau ist das noch die alte –
+// so lässt sich die Sicherung auch in die bisherige Feel-Version wieder laden.
 export function backupObjekt() {
   const einst = {};
   for (const k of UEBERNOMMENE_EINSTELLUNGEN) if (einstellungen[k] !== undefined) einst[k] = einstellungen[k];
   return {
-    app: "feel", format: DATEN_VERSION, appVersion: APP_VERSION, exportiert: jetztIso(),
+    app: "feel", format: einstellungen.datenVersion ?? DATEN_VERSION, appVersion: APP_VERSION, exportiert: jetztIso(),
     ...Object.fromEntries(BEREICHE.map((b) => [b, daten[b]])),
     einstellungen: einst,
   };
@@ -40,6 +45,7 @@ export async function backupSpeichern() {
 
 // ---------- Prüfen beim Laden ----------
 const zeitOk = (z) => typeof z === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(z);
+const datumOk = (d) => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d);
 const text = (t) => (typeof t === "string" ? t : "");
 const textListe = (l) => (Array.isArray(l) ? l.filter((x) => typeof x === "string") : []);
 const zahl = (z) => (typeof z === "number" && Number.isFinite(z) ? Math.min(100, Math.max(0, z)) : null);
@@ -94,6 +100,13 @@ const PRUEFEN = {
     ausgewertet: typeof x.ausgewertet === "string" ? x.ausgewertet : null,
   },
   saetze: (s) => hatId(s) && typeof s.text === "string" && { ...s },
+  // Die id folgt aus dem Datum: So bleibt es auch nach dem Laden bei einem Rückblick pro Tag
+  rueckblicke: (r) => {
+    if (!hatId(r) || !datumOk(r.datum)) return null;
+    const punkte = textListe(r.punkte).map((p) => p.trim()).filter(Boolean).slice(0, ANZAHL_FELDER);
+    const dankbar = text(r.dankbar).trim();
+    return (punkte.length > 0 || dankbar !== "") && { ...r, id: rueckblickId(r.datum), punkte, dankbar };
+  },
 };
 
 // Liest ein Backup (schon als JavaScript-Objekt) und prüft jeden Datensatz
@@ -153,12 +166,6 @@ function einstellungenZusammenfuehren(aus) {
   return neu;
 }
 
-const NAMEN = {
-  schnellchecks: ["Schnell-Check", "Schnell-Checks"], gedanken: ["Gedanke", "Gedanken"],
-  experimente: ["Experiment", "Experimente"], saetze: ["Satz", "Sätze"],
-  eintraege: ["alter Eintrag", "alte Einträge"], kurzchecks: ["alter Kurz-Check", "alte Kurz-Checks"],
-};
-
 // Spielt ein gelesenes Backup ein. fragen=false nur für Tests.
 // Rückgabe: { hinzugefuegt: Anzahl } oder { fehler }
 export async function backupEinspielen(inhalt, { fragen = true } = {}) {
@@ -175,7 +182,7 @@ export async function backupEinspielen(inhalt, { fragen = true } = {}) {
   if (!anzahl && !Object.keys(neueEinstellungen).length) return { fehler: "Alles aus diesem Backup ist schon vorhanden." };
 
   if (fragen) {
-    const zeilen = Object.entries(neue).map(([b, l]) => `– ${anzahlText(l.length, ...NAMEN[b])}`);
+    const zeilen = Object.entries(neue).map(([b, l]) => `– ${anzahlText(l.length, ...BEREICH_NAMEN[b])}`);
     if (neueEinstellungen.eigeneWoerter) zeilen.push("– eigene Wörter für die Listen");
     if (neueEinstellungen.gruebelzeit || neueEinstellungen.darstellung) zeilen.push("– Einstellungen");
     const frage = `Aus dem Backup hinzufügen:\n${zeilen.join("\n")}`

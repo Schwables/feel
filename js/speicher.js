@@ -13,10 +13,13 @@
 // ============================================================
 
 const DB_NAME = "feel";
-const DB_AUFBAU = 1;   // Version des Datenbank-Aufbaus (welche Bereiche es gibt) – nicht der Daten
+// Version des Datenbank-Aufbaus (welche Bereiche es gibt) – nicht der Daten.
+// Muss steigen, wenn unten ein neuer Bereich dazukommt.
+//   1: App-Version 6      2: App-Version 7, neuer Bereich "rueckblicke"
+const DB_AUFBAU = 2;
 
 // Bereiche mit Datensätzen (jeder hat eine id)
-export const BEREICHE = ["schnellchecks", "gedanken", "experimente", "saetze", "eintraege", "kurzchecks"];
+export const BEREICHE = ["schnellchecks", "gedanken", "experimente", "saetze", "rueckblicke", "eintraege", "kurzchecks"];
 // Dazu kommen "einstellungen" (Schlüssel → Wert) und "sicherungen" (Kopien vor einem Umzug)
 
 export const daten = Object.fromEntries(BEREICHE.map((b) => [b, []]));
@@ -24,11 +27,46 @@ export const einstellungen = {};
 
 let db = null;
 
-export function speicherOeffnen() {
+// Öffnet die Datenbank so, wie sie ist. Ein älterer Aufbau wird hier NICHT umgebaut:
+// Erst bekommt man die Gelegenheit, eine Sicherung zu speichern (siehe umzug.js).
+export async function speicherOeffnen() {
+  if (!("indexedDB" in window)) throw new Error("Dieser Browser hat keine IndexedDB.");
+  const vorhanden = await aufbauLesen();
+  await verbinden(vorhanden || DB_AUFBAU);
+}
+
+export const aufbauVeraltet = () => db.version < DB_AUFBAU;
+
+// Fehlende Bereiche anlegen. Vorhandene Bereiche und ihre Datensätze werden nicht angefasst.
+export async function aufbauErneuern() {
+  db.close();
+  await verbinden(DB_AUFBAU);
+  await allesLaden();
+}
+
+// Welchen Aufbau hat die vorhandene Datenbank? 0 = es gibt noch keine.
+function aufbauLesen() {
   return new Promise((fertig, fehler) => {
-    if (!("indexedDB" in window)) return fehler(new Error("Dieser Browser hat keine IndexedDB."));
-    const anfrage = indexedDB.open(DB_NAME, DB_AUFBAU);
-    // Läuft nur beim allerersten Öffnen (oder wenn DB_AUFBAU steigt): Bereiche anlegen
+    const anfrage = indexedDB.open(DB_NAME);
+    let gibtEsNicht = false;
+    // Wird nur aufgerufen, wenn es noch keine Datenbank gibt: Anlegen abbrechen
+    anfrage.onupgradeneeded = () => { gibtEsNicht = true; anfrage.transaction.abort(); };
+    anfrage.onsuccess = () => {
+      const { version } = anfrage.result;
+      anfrage.result.close();
+      fertig(version);
+    };
+    anfrage.onerror = (ev) => {
+      ev.preventDefault();
+      if (gibtEsNicht) fertig(0); else fehler(anfrage.error);
+    };
+  });
+}
+
+function verbinden(aufbau) {
+  return new Promise((fertig, fehler) => {
+    const anfrage = indexedDB.open(DB_NAME, aufbau);
+    // Läuft beim allerersten Öffnen und wenn der Aufbau steigt: fehlende Bereiche anlegen
     anfrage.onupgradeneeded = () => {
       const d = anfrage.result;
       for (const b of BEREICHE) {
@@ -61,14 +99,16 @@ function transaktion(bereiche, modus, arbeit) {
 
 // Alles aus der Datenbank in die Arbeitskopie laden
 export async function allesLaden() {
+  // Vor einem Umbau fehlen neuere Bereiche noch – die bleiben in der Kopie leer
+  const vorhanden = BEREICHE.filter((b) => db.objectStoreNames.contains(b));
   const anfragen = {};
   let schluessel, werte;
-  await transaktion([...BEREICHE, "einstellungen"], "readonly", (t) => {
-    for (const b of BEREICHE) anfragen[b] = t.objectStore(b).getAll();
+  await transaktion([...vorhanden, "einstellungen"], "readonly", (t) => {
+    for (const b of vorhanden) anfragen[b] = t.objectStore(b).getAll();
     schluessel = t.objectStore("einstellungen").getAllKeys();
     werte = t.objectStore("einstellungen").getAll();
   });
-  for (const b of BEREICHE) daten[b] = anfragen[b].result;
+  for (const b of BEREICHE) daten[b] = anfragen[b]?.result ?? [];
   for (const k of Object.keys(einstellungen)) delete einstellungen[k];
   schluessel.result.forEach((k, i) => { einstellungen[k] = werte.result[i]; });
 }
@@ -94,6 +134,18 @@ export async function loeschen(bereich, id) {
     await transaktion([bereich], "readwrite", (t) => t.objectStore(bereich).delete(id));
   } catch (fehler) { return fehlerMelden(fehler); }
   daten[bereich] = daten[bereich].filter((x) => x.id !== id);
+  return true;
+}
+
+// Einen Datensatz unter einer neuen id ablegen und den alten entfernen – beides oder nichts
+export async function verschieben(bereich, alteId, datensatz) {
+  try {
+    await transaktion([bereich], "readwrite", (t) => {
+      t.objectStore(bereich).delete(alteId);
+      t.objectStore(bereich).put(datensatz);
+    });
+  } catch (fehler) { return fehlerMelden(fehler); }
+  daten[bereich] = [...daten[bereich].filter((x) => x.id !== alteId && x.id !== datensatz.id), datensatz];
   return true;
 }
 

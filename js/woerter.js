@@ -106,6 +106,14 @@ export function besprechungText(b) {
   return `${teil1} · Vorbereitung: ${vorbereitung}`;
 }
 
+// ---------- Bereiche des Speichers: Einzahl und Mehrzahl ----------
+export const BEREICH_NAMEN = {
+  schnellchecks: ["Schnell-Check", "Schnell-Checks"], gedanken: ["Gedanke", "Gedanken"],
+  experimente: ["Experiment", "Experimente"], saetze: ["Satz", "Sätze"],
+  rueckblicke: ["Abendrückblick", "Abendrückblicke"],
+  eintraege: ["alter Eintrag", "alte Einträge"], kurzchecks: ["alter Kurz-Check", "alte Kurz-Checks"],
+};
+
 // ---------- alte Kurz-Checks (+/0/−) ----------
 export const WERT_ZEICHEN = { "+": "+", "0": "0", "-": "−" };
 export const WERT_ART = { "+": "angenehm", "0": "neutral", "-": "unangenehm" };

@@ -50,6 +50,7 @@ export function startEinrichten() {
   ansichtAnmelden("start", startZeichnen);
   $("#btn-schnellcheck").addEventListener("click", () => zeigeAnsicht("check"));
   $("#btn-parken").addEventListener("click", () => gedankeParken());
+  $("#btn-rueckblick").addEventListener("click", () => zeigeAnsicht("rueckblick"));
   $("#gedanken-zaehler").addEventListener("click", () => zeigeAnsicht("gruebeln"));
   $("#btn-einstellungen").addEventListener("click", () => zeigeAnsicht("einstellungen"));
   $("#start-hinweise").addEventListener("click", (ev) => {

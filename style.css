@@ -347,6 +347,20 @@ dialog.blatt .warnung { margin: -4px 0 0; font-size: .9rem; }
 .bilanz-karte ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
 .bilanz-karte li { font-size: .95rem; overflow-wrap: anywhere; }
 
+/* ---------- Abendrückblick und Wochenübersicht ---------- */
+.r-tag { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.r-tag #btn-r-leeren { margin-left: auto; }
+.r-felder { display: grid; gap: 8px; }
+.woche-kopf { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.symbol-knopf:disabled { opacity: .3; cursor: default; }
+.woche-block { padding: 6px 0; border-radius: 16px; background: var(--flaeche); }
+.woche-zeile {
+  display: grid; grid-template-columns: 30px 1fr; gap: 10px; width: 100%; min-height: 44px; padding: 10px 16px;
+  border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer;
+}
+.woche-zeile > span:last-child { overflow-wrap: anywhere; }
+.woche-tag { color: var(--text-leise); font-weight: 600; }
+
 /* ---------- Eigene Sätze ---------- */
 .satz {
   display: block; width: 100%; padding: 14px 16px; border: 0; border-radius: 16px;

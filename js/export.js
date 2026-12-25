@@ -1,11 +1,13 @@
 // ============================================================
 // Export: Wochenexport als Markdown und das JSON-Backup.
 //
-// Der Wochenexport hat vier Abschnitte:
+// Der Wochenexport hat vier feste Abschnitte und einen, der nur erscheint, wenn es
+// im Zeitraum etwas dafür gibt:
 //   1. Schnell-Checks chronologisch (mit alten Einträgen und Kurz-Checks)
 //   2. Kurzstatistik (nur Zählungen, keine Bewertung)
 //   3. Experimente als Tabelle
 //   4. Grübelaufschub
+//   5. Abendrückblick (nur mit Rückblicken im Zeitraum – ältere Exporte bleiben so gleich)
 // ============================================================
 import {
   $, anzahlText, datumIso, einzeilig, herunterladen, meldung, nachZeit, tagText, tagVon,
@@ -39,6 +41,7 @@ function datenImZeitraum(zr) {
     kurzchecks: filter(daten.kurzchecks),
     gedanken: filter(daten.gedanken),
     experimente: filter(daten.experimente, "termin"),
+    rueckblicke: filter(daten.rueckblicke, "datum"),
   };
 }
 
@@ -214,6 +217,17 @@ function abschnitt4(d, zr) {
   ].join("\n");
 }
 
+// ---------- 5. Abendrückblick ----------
+// Nach Tagen sortiert, nur ausgefüllte Felder. Tage ohne Rückblick werden nicht erwähnt.
+function abschnitt5(d) {
+  const tage = d.rueckblicke.map((r) => [
+    `### ${tagText(r.datum)}`,
+    r.punkte.length ? `Getan / stolz:\n${r.punkte.map((p) => `- ${einzeilig(p)}`).join("\n")}` : "",
+    r.dankbar ? `Dankbar: ${einzeilig(r.dankbar)}` : "",
+  ].filter(Boolean).join("\n\n"));
+  return `## 5. Abendrückblick\n\n${tage.join("\n\n")}`;
+}
+
 // ---------- Zusammensetzen ----------
 export function exportText(zr = zeitraum()) {
   const d = datenImZeitraum(zr);
@@ -224,6 +238,7 @@ export function exportText(zr = zeitraum()) {
     abschnitt2(d, zr),
     abschnitt3(d),
     abschnitt4(d, zr),
+    ...(d.rueckblicke.length ? [abschnitt5(d)] : []),
   ].join("\n\n") + "\n";
 }
 
@@ -234,6 +249,7 @@ function anzahlImZeitraum() {
     anzahlText(d.schnellchecks.length, "Schnell-Check", "Schnell-Checks"),
     anzahlText(d.gedanken.length, "Gedanke", "Gedanken"),
     anzahlText(d.experimente.length, "Experiment", "Experimente"),
+    d.rueckblicke.length ? anzahlText(d.rueckblicke.length, "Abendrückblick", "Abendrückblicke") : "",
     alt ? `${alt} alte` : "",
   ].filter(Boolean).join(" · ") + " im Zeitraum";
 }
@@ -246,7 +262,7 @@ function zeitraumSetzen(tage) {
   const heute = datumIso(new Date());
   if (tage === "alle") {
     const alle = [...daten.schnellchecks, ...daten.eintraege, ...daten.kurzchecks, ...daten.gedanken]
-      .map((x) => tagVon(x.zeit)).concat(daten.experimente.map((x) => tagVon(x.termin))).sort();
+      .map((x) => tagVon(x.zeit)).concat(daten.experimente.map((x) => tagVon(x.termin)), daten.rueckblicke.map((r) => r.datum)).sort();
     $("#e-von").value = alle[0] ?? heute;
     $("#e-bis").value = alle.length && alle[alle.length - 1] > heute ? alle[alle.length - 1] : heute;
   } else {

@@ -5,56 +5,85 @@
 import { $, anzahlText, heuteIso, herunterladen, meldung } from "./hilfen.js";
 import { allesLaden, dauerhaftAnfragen, speicherOeffnen } from "./speicher.js";
 import { altSicherung, nachzueglerHolen, umzugAusfuehren, umzugPruefen } from "./umzug.js";
+import { backupObjekt } from "./backup.js";
 import { navigationStarten, zeigeAnsicht } from "./navigation.js";
 import { startEinrichten } from "./start.js";
 import { schnellcheckEinrichten } from "./schnellcheck.js";
 import { gruebelnEinrichten } from "./gruebeln.js";
 import { experimenteEinrichten } from "./experimente.js";
 import { saetzeEinrichten } from "./saetze.js";
+import { rueckblickEinrichten } from "./rueckblick.js";
 import { listeEinrichten } from "./liste.js";
 import { exportEinrichten } from "./export.js";
-import { darstellungAnwenden, einstellungenEinrichten } from "./einstellungen.js";
+import { bestandText, darstellungAnwenden, einstellungenEinrichten } from "./einstellungen.js";
 
 // ---------- Umzug-Bildschirm ----------
-// Wird gezeigt, bevor Daten aus dem alten Speicher kopiert werden.
-// Erst eine Sicherung anbieten, dann umziehen.
+// Wird gezeigt, bevor am Speicher etwas geändert wird: Erst eine Sicherung anbieten, dann
+// umziehen (aus dem alten localStorage) bzw. umbauen (neuer Bereich in der Datenbank).
+function umzugTexte(plan) {
+  if (plan.art === "neuer-bereich") {
+    return {
+      titel: "Feel wird erweitert",
+      text: "Der Abendrückblick bekommt in der Datenbank einen eigenen Bereich. Deine vorhandenen Einträge "
+        + "bleiben dabei, wie sie sind. Leg zur Sicherheit trotzdem zuerst ein Backup an.",
+      start: "2. Umbau starten",
+      zahlen: `Gespeichert: ${bestandText()}.`,
+      sicherung: backupObjekt(),
+      bereit: "Sicherung gespeichert (Download-Ordner). Jetzt kann der Umbau starten.",
+      ohne: "Ohne Sicherung umbauen? Deine vorhandenen Einträge werden dabei nicht verändert.",
+      fertig: () => "Umbau fertig ✓",
+      fehler: (grund) => `Der Umbau hat nicht geklappt: ${grund}`,
+    };
+  }
+  return {
+    zahlen: `Gefunden: ${anzahlText(plan.alt.eintraege.length, "Eintrag", "Einträge")}`
+      + ` und ${anzahlText(plan.alt.checks.length, "Kurz-Check", "Kurz-Checks")}.`,
+    sicherung: altSicherung(plan.alt),
+    bereit: "Sicherung gespeichert (Download-Ordner). Jetzt kann der Umzug starten.",
+    ohne: "Ohne Sicherung umziehen? Die alten Daten bleiben trotzdem im alten Speicher erhalten.",
+    fertig: (ist) => `Umzug fertig ✓ ${anzahlText(ist.eintraege, "Eintrag", "Einträge")}, `
+      + `${anzahlText(ist.kurzchecks, "Kurz-Check", "Kurz-Checks")}`,
+    fehler: (grund) => `Der Umzug hat nicht geklappt: ${grund} Deine Daten liegen unverändert im alten Speicher.`,
+  };
+}
+
 function umzugBildschirm(plan) {
+  const t = umzugTexte(plan);
   return new Promise((fertig) => {
     document.body.classList.add("ohne-tabs");
     $(".tabs").hidden = true;
     $("#umzug").hidden = false;
-    $("#umzug-zahlen").textContent = `Gefunden: ${anzahlText(plan.alt.eintraege.length, "Eintrag", "Einträge")}`
-      + ` und ${anzahlText(plan.alt.checks.length, "Kurz-Check", "Kurz-Checks")}.`;
+    if (t.titel) $("#umzug-titel").textContent = t.titel;   // sonst gilt der Text aus index.html
+    if (t.text) $("#umzug-text").textContent = t.text;
+    if (t.start) $("#btn-umzug-start").textContent = t.start;
+    $("#umzug-zahlen").textContent = t.zahlen;
     let gesichert = false;
 
     $("#btn-umzug-sicherung").addEventListener("click", () => {
-      herunterladen(JSON.stringify(altSicherung(plan.alt), null, 2),
-        `feel-backup-vor-umzug_${heuteIso()}.json`, "application/json");
+      herunterladen(JSON.stringify(t.sicherung, null, 2), `feel-backup-vor-umzug_${heuteIso()}.json`, "application/json");
       gesichert = true;
       $("#btn-umzug-start").disabled = false;
-      $("#umzug-status").textContent = "Sicherung gespeichert (Download-Ordner). Jetzt kann der Umzug starten.";
+      $("#umzug-status").textContent = t.bereit;
     });
 
     async function umziehen() {
       $("#btn-umzug-start").disabled = true;
-      $("#umzug-status").textContent = "Umzug läuft …";
+      $("#umzug-status").textContent = "Einen Moment …";
       try {
         const ist = await umzugAusfuehren(plan, { sicherungGespeichert: gesichert });
         $("#umzug").hidden = true;
         $(".tabs").hidden = false;
         document.body.classList.remove("ohne-tabs");
-        meldung(`Umzug fertig ✓ ${anzahlText(ist.eintraege, "Eintrag", "Einträge")}, `
-          + `${anzahlText(ist.kurzchecks, "Kurz-Check", "Kurz-Checks")}`);
+        meldung(t.fertig(ist));
         fertig();
       } catch (fehler) {
-        $("#umzug-status").textContent = "Der Umzug hat nicht geklappt: " + fehler.message
-          + " Deine Daten liegen unverändert im alten Speicher.";
+        $("#umzug-status").textContent = t.fehler(fehler.message);
         $("#btn-umzug-start").disabled = false;
       }
     }
     $("#btn-umzug-start").addEventListener("click", umziehen);
     $("#btn-umzug-ohne").addEventListener("click", () => {
-      if (confirm("Ohne Sicherung umziehen? Die alten Daten bleiben trotzdem im alten Speicher erhalten.")) umziehen();
+      if (confirm(t.ohne)) umziehen();
     });
   });
 }
@@ -95,8 +124,8 @@ async function start() {
   }
 
   const plan = umzugPruefen();
-  if (plan?.art === "neu") await umzugAusfuehren(plan);
-  if (plan?.art === "localStorage") await umzugBildschirm(plan);
+  if (plan?.art === "neu" || plan?.leer) await umzugAusfuehren(plan);   // nichts zu sichern
+  else if (plan?.art === "localStorage" || plan?.art === "neuer-bereich") await umzugBildschirm(plan);
   if (plan?.art === "zu-neu") {
     alert("Die gespeicherten Daten stammen aus einer neueren Feel-Version. Bitte die App aktualisieren.");
   }
@@ -111,6 +140,7 @@ async function start() {
   gruebelnEinrichten();
   experimenteEinrichten();
   saetzeEinrichten();
+  rueckblickEinrichten();
   listeEinrichten();
   exportEinrichten();
   einstellungenEinrichten();

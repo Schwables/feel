@@ -3,7 +3,7 @@
 // damit Feel auch ohne Internet startet.
 //
 // Jede Version wird KOMPLETT auf einmal geladen und unter eigenem Namen
-// abgelegt ("feel-6", "feel-7", …). So laufen nie alte und neue Dateien
+// abgelegt ("feel-7", "feel-8", …). So laufen nie alte und neue Dateien
 // gemischt. Die App startet immer aus dem Cache.
 //
 // Woher weiß das Handy von einer neuen Version? Beim Öffnen fragt der
@@ -14,13 +14,14 @@
 // Deine Einträge liegen NICHT hier, sondern in IndexedDB (siehe js/speicher.js).
 // ============================================================
 
-const VERSION = "6";
+const VERSION = "7";
 const CACHE = `feel-${VERSION}`;
 const DATEIEN = [
   "./", "index.html", "style.css", "manifest.webmanifest", "icon-192.png", "icon-512.png",
   "js/app.js", "js/hilfen.js", "js/speicher.js", "js/version.js", "js/woerter.js", "js/navigation.js",
   "js/umzug.js", "js/backup.js", "js/karten.js", "js/start.js", "js/liste.js", "js/export.js",
   "js/schnellcheck.js", "js/einstellungen.js", "js/gruebeln.js", "js/experimente.js", "js/saetze.js",
+  "js/rueckblick.js",
 ];
 
 // Neue Version: alle Dateien frisch vom Server holen und ablegen.

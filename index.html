@@ -28,10 +28,11 @@
      ============================================================ -->
 <main>
 
-  <!-- ===== Umzug in den neuen Speicher (nur einmal) ===== -->
+  <!-- ===== Umzug bzw. Umbau des Speichers: erst sichern, dann umbauen (nur einmal pro Umbau).
+       Der Text hier gilt für den Umzug aus Version 1–5; app.js passt ihn bei anderen Umbauten an. ===== -->
   <section id="umzug" class="umzug" hidden>
-    <h1>Feel zieht um</h1>
-    <p>Ab dieser Version speichert Feel in einer kleinen Datenbank im Browser (IndexedDB) statt im
+    <h1 id="umzug-titel">Feel zieht um</h1>
+    <p id="umzug-text">Ab dieser Version speichert Feel in einer kleinen Datenbank im Browser (IndexedDB) statt im
       bisherigen Textspeicher. Deine Daten werden dabei <strong>kopiert</strong>: Der alte Stand bleibt
       zusätzlich erhalten.</p>
     <p id="umzug-zahlen" class="umzug-zahlen"></p>
@@ -61,6 +62,7 @@
     <div class="start-knoepfe">
       <button type="button" id="btn-schnellcheck" class="gross-knopf akzent">Schnell-Check<small></small></button>
       <button type="button" id="btn-parken" class="gross-knopf eigen">Gedanke parken<small>ein Satz – später zur Grübelzeit anschauen</small></button>
+      <button type="button" id="btn-rueckblick" class="gross-knopf neutral">Abendrückblick<small>getan, stolz, dankbar</small></button>
     </div>
     <button type="button" id="gedanken-zaehler" class="zaehler"></button>
     <h2 class="abschnitt">Heute</h2>
@@ -175,6 +177,60 @@
         <button type="submit" class="knopf haupt">Speichern</button>
       </div>
     </form>
+  </section>
+
+  <!-- ===== Abendrückblick (neu oder bearbeiten) ===== -->
+  <section id="ansicht-rueckblick" class="ansicht" hidden>
+    <header class="kopf">
+      <h1>Abendrückblick</h1>
+      <button type="button" id="btn-r-woche" class="text-knopf">Woche ansehen</button>
+    </header>
+
+    <form id="r-formular" novalidate autocomplete="off">
+      <div class="feld">
+        <div class="r-tag">
+          <span id="r-tag-text" class="leise"></span>
+          <button type="button" id="btn-r-datum" class="text-knopf">ändern</button>
+          <button type="button" id="btn-r-leeren" class="text-knopf" hidden>Leeren</button>
+        </div>
+        <div id="r-datum-zeile" hidden>
+          <input type="date" id="r-datum" min="2000-01-01" aria-label="Datum">
+        </div>
+      </div>
+
+      <fieldset class="feld">
+        <legend>Das habe ich heute getan / darauf bin ich stolz</legend>
+        <div id="r-felder" class="r-felder"></div>
+      </fieldset>
+
+      <div class="feld">
+        <label for="r-dankbar">Dafür bin ich dankbar</label>
+        <input type="text" id="r-dankbar" maxlength="200" enterkeyhint="done">
+      </div>
+
+      <div class="feld" id="r-loeschen-feld" hidden>
+        <button type="button" id="btn-r-loeschen" class="text-knopf gefahr">Rückblick löschen</button>
+      </div>
+
+      <div class="aktionen-unten">
+        <button type="submit" class="knopf haupt">Speichern</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ===== Abendrückblick: Wochenübersicht ===== -->
+  <section id="ansicht-woche" class="ansicht" hidden>
+    <header class="kopf"><h1>Wochenübersicht</h1></header>
+    <div class="woche-kopf">
+      <button type="button" id="btn-w-frueher" class="symbol-knopf" aria-label="Frühere Woche">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+      </button>
+      <strong id="w-titel"></strong>
+      <button type="button" id="btn-w-spaeter" class="symbol-knopf" aria-label="Spätere Woche">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+      </button>
+    </div>
+    <div id="w-inhalt"></div>
   </section>
 
   <!-- ===== Experimente: Übersicht ===== -->
@@ -405,6 +461,16 @@
     Export
   </button>
 </nav>
+
+<!-- ===== Dialog: Datum eines gespeicherten Abendrückblicks geändert ===== -->
+<dialog id="r-datum-dialog" class="blatt" aria-labelledby="r-dialog-titel">
+  <h2 id="r-dialog-titel">Anderer Tag</h2>
+  <div class="r-felder">
+    <button type="button" id="btn-r-verschieben" class="knopf breit"></button>
+    <button type="button" id="btn-r-neu" class="knopf breit"></button>
+    <button type="button" id="btn-r-doch-nicht" class="text-knopf">Abbrechen</button>
+  </div>
+</dialog>
 
 <!-- ===== Dialog: Gedanke parken / bearbeiten ===== -->
 <dialog id="park-dialog" class="blatt" aria-labelledby="park-titel">

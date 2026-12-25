@@ -4,7 +4,7 @@
 // ============================================================
 import { $, $$, anzahlText, esc, meldung } from "./hilfen.js";
 import { BEREICHE, daten, einstellungen, einstellungSetzen, istDauerhaft } from "./speicher.js";
-import { eigeneWoerter, STANDARD, woerter } from "./woerter.js";
+import { BEREICH_NAMEN, eigeneWoerter, STANDARD, woerter } from "./woerter.js";
 import { ansichtAnmelden } from "./navigation.js";
 import { APP_VERSION } from "./version.js";
 
@@ -65,16 +65,13 @@ function darstellungRendern() {
   for (const k of $$("#darstellung .option")) k.setAttribute("aria-pressed", k.dataset.wert === wahl);
 }
 
-const NAMEN = {
-  schnellchecks: ["Schnell-Check", "Schnell-Checks"], gedanken: ["Gedanke", "Gedanken"],
-  experimente: ["Experiment", "Experimente"], saetze: ["Satz", "Sätze"],
-  eintraege: ["alter Eintrag", "alte Einträge"], kurzchecks: ["alter Kurz-Check", "alte Kurz-Checks"],
-};
+// "3 Schnell-Checks, 1 Gedanke, …" – was gerade gespeichert ist
+export const bestandText = () =>
+  BEREICHE.filter((b) => daten[b].length).map((b) => anzahlText(daten[b].length, ...BEREICH_NAMEN[b])).join(", ");
 
 async function speicherRendern() {
-  const teile = BEREICHE.filter((b) => daten[b].length).map((b) => anzahlText(daten[b].length, ...NAMEN[b]));
   const dauerhaft = await istDauerhaft();
-  $("#speicher-info").textContent = `${teile.join(", ") || "Noch nichts gespeichert"}. `
+  $("#speicher-info").textContent = `${bestandText() || "Noch nichts gespeichert"}. `
     + (dauerhaft
       ? "Der Browser hat zugesagt, die Daten nicht von selbst aufzuräumen."
       : "Der Browser hat (noch) nicht zugesagt, die Daten dauerhaft zu behalten – das Backup bleibt wichtig.");

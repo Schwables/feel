@@ -7,13 +7,18 @@
 // Der alte localStorage bleibt unverändert stehen, als zweite Absicherung.
 // Zusätzlich landet eine wörtliche Kopie im Bereich "sicherungen".
 //
+// Datenversion 5 bringt nur einen neuen Bereich für den Abendrückblick.
+// Dabei wird kein vorhandener Datensatz geändert oder kopiert.
+//
 // Vor jedem Umzug zeigt app.js einen Bildschirm, auf dem zuerst eine
 // Sicherung (JSON-Datei) gespeichert werden kann.
 //
 // Spätere Umbauten der Datenstruktur kommen als weiterer Schritt in
-// umzugPruefen() und umzugAusfuehren() dazu, z. B. "von 4 auf 5".
+// umzugPruefen() und umzugAusfuehren() dazu, z. B. "von 5 auf 6".
 // ============================================================
-import { einstellungen, vieleSpeichern, zaehlen } from "./speicher.js";
+import {
+  aufbauErneuern, aufbauVeraltet, BEREICHE, daten, einstellungen, vieleSpeichern, zaehlen,
+} from "./speicher.js";
 import { APP_VERSION, DATEN_VERSION } from "./version.js";
 import { besprechungNormalisieren, leereBesprechung } from "./woerter.js";
 import { jetztIso, neueId } from "./hilfen.js";
@@ -63,7 +68,8 @@ export function umzugPruefen() {
     return alt.vorhanden ? { art: "localStorage", alt } : { art: "neu" };
   }
   if (version > DATEN_VERSION) return { art: "zu-neu", version };
-  return null;   // hier kommen spätere Umbauten dazu (version < DATEN_VERSION)
+  // Version 4: Es fehlt nur der Bereich für den Abendrückblick
+  return { art: "neuer-bereich", leer: BEREICHE.every((b) => daten[b].length === 0) };
 }
 
 // Sicherung des alten Stands im bisherigen Backup-Format 3.
@@ -110,6 +116,17 @@ function entwurfUebernehmen(e) {
 // dann ist in IndexedDB nichts verändert (eine einzige Transaktion).
 export async function umzugAusfuehren(plan, { sicherungGespeichert = false } = {}) {
   const jetzt = jetztIso();
+  if (plan.art === "neuer-bereich") {
+    const vorher = JSON.stringify(daten);
+    if (aufbauVeraltet()) await aufbauErneuern();
+    if (JSON.stringify(daten) !== vorher) throw new Error("Die Daten sehen nach dem Umbau anders aus als vorher.");
+    await vieleSpeichern({
+      einstellungen: { datenVersion: DATEN_VERSION, ...(sicherungGespeichert ? { letztesBackup: jetzt } : {}) },
+    });
+    return null;
+  }
+
+  if (aufbauVeraltet()) await aufbauErneuern();
   if (plan.art === "neu") {
     await vieleSpeichern({ einstellungen: { datenVersion: DATEN_VERSION } });
     return { eintraege: 0, kurzchecks: 0 };
