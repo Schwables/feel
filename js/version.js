@@ -2,7 +2,7 @@
 // so siehst du, welche Version auf dem Handy läuft.
 // Wichtig: In sw.js steht dieselbe Nummer (VERSION). Nur wenn sich sw.js ändert,
 // merkt das Handy, dass es eine neue Version gibt.
-export const APP_VERSION = "8 · 25.12.2026";
+export const APP_VERSION = "9 · 25.12.2026";
 
 // Version der Datenstruktur. Steigt nur, wenn sich der Aufbau der gespeicherten
 // Daten ändert – dann läuft beim Start ein Umzug (siehe umzug.js).

@@ -334,8 +334,15 @@ dialog.blatt .warnung { margin: -4px 0 0; font-size: .9rem; }
 .skala .regler { padding: 0; background: none; border: 0; }
 .skala .regler-kopf { min-height: 32px; }
 .skala .regler-kopf > span { font-weight: 400; color: var(--text-leise); font-size: .92rem; }
-.vergleich { margin: 4px 0 0; padding: 0; list-style: none; display: grid; gap: 2px; }
-.vergleich li { font-size: .95rem; overflow-wrap: anywhere; }
+.x-satz { margin: 0 0 4px; font-size: 1.1rem; font-weight: 600; }
+.x-legende { display: flex; justify-content: space-between; margin: 0 0 6px; padding: 0 16px; color: var(--text-leise); font-size: .85rem; }
+.x-kopf { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.x-kopf .karte-zeit { flex-shrink: 0; }
+.x-zeile { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) 44px; gap: 10px; margin-top: 4px; font-size: .95rem; }
+.x-zeile .diff { text-align: right; }
+.x-zeile > span { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.x-name { color: var(--text-leise); }
+.feld-hilfe { margin: 6px 0 0; color: var(--text-leise); font-size: .9rem; }
 .diff { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .diff.hoeher { color: var(--hoeher); }
 .diff.niedriger { color: var(--niedriger); }

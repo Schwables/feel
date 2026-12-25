@@ -17,8 +17,8 @@ import {
   reglerBeobachten, reglerHtml, tagText, tagVon, uhrzeit,
 } from "./hilfen.js";
 import { daten, dauerhaftAnfragen, loeschen, speichern } from "./speicher.js";
-import { ERFUELLT_TEXT, PHASE_TEXT } from "./woerter.js";
-import { ansichtAnmelden, zeigeAnsicht, zurueck } from "./navigation.js";
+import { PHASE_TEXT } from "./woerter.js";
+import { ansichtAnmelden, ersetzen, zeigeAnsicht, zurueck } from "./navigation.js";
 import { gedankeAlsExperiment } from "./gruebeln.js";
 import { startHinweis } from "./start.js";
 
@@ -28,7 +28,7 @@ const PHASEN = Object.keys(PHASE_TEXT);   // vorher, ersteMinuten, danach
 // ---------- Texte (auch für den Export) ----------
 export const istOffen = (x) => !x.ausgewertet;
 export const terminVorbei = (x) => alsDatum(x.termin) < new Date();
-export const terminText = (x) => `${tagText(tagVon(x.termin), true)} ${uhrzeit(x.termin)}`;
+export const terminText = (x) => `${tagText(tagVon(x.termin), true)} ${uhrzeit(x.termin)}`;   // für den Export (dort seit jeher ohne Jahr)
 
 // { von: 80, bis: 90 } -> "80–90", { von: 85, bis: null } -> "85"
 export function vorhersageText(v) {
@@ -69,30 +69,51 @@ function bilanzZeile(x) {
   return `<li><b>${esc(x.was)}</b> · ${esc(skalen.join(" · "))}</li>`;
 }
 
-// Pro Skala: "unangenehm: 80–90 → 40 −40" (offene Experimente nur mit Vorhersage)
-function vergleichHtml(x) {
-  return `<ul class="vergleich">${x.skalen.map((s) => {
-    const werte = ergebnisWerte(s.ergebnis);
-    const ergebnis = werte.map((w) => {
-      const d = differenz(s.vorhersage, w.wert);
-      return `${w.phase ? esc(PHASE_TEXT[w.phase]) + " " : ""}${w.wert}${
-        d == null ? "" : ` <span class="diff ${differenzKlasse(d)}">${differenzText(d)}</span>`}`;
-    }).join(", ");
-    const pfeil = werte.length ? ` → ${ergebnis}` : istOffen(x) ? "" : " → –";
-    return `<li>${esc(s.name)}: ${vorhersageText(s.vorhersage)}${pfeil}</li>`;
-  }).join("")}</ul>`;
+// ---------- "In X von Y Fällen war es leichter als erwartet" ----------
+// Ein Experiment ist ein Fall. Es zählt nur seine erste Skala; angenommen wird, dass dort
+// eine hohe Zahl "schwer" heißt. Leichter = Ergebnis unter der Vorhersage (bei einer Spanne
+// unter dem unteren Wert). Bei getrennter Auswertung zählt "erste Minuten", sonst "danach" –
+// "vorher" nie, das ist noch keine Erfahrung mit der Sache selbst.
+function erlebterWert(e) {
+  if (!e) return null;
+  return "gesamt" in e ? e.gesamt : e.ersteMinuten ?? e.danach ?? null;
+}
+
+export function leichterAlsErwartet(experimente) {
+  const differenzen = experimente.filter((x) => !istOffen(x) && x.skalen.length).map((x) => {
+    const wert = erlebterWert(x.skalen[0].ergebnis);
+    return wert == null ? null : differenz(x.skalen[0].vorhersage, wert);
+  }).filter((d) => d != null);
+  return { leichter: differenzen.filter((d) => d < 0).length, faelle: differenzen.length };
 }
 
 // ---------- Übersicht ----------
+// Eine Zeile pro Skala (bei getrennter Auswertung pro Wert): Name | Vorhersage → Ergebnis | Differenz
+function skalenZeilen(x) {
+  const zeile = (name, mitte, d = null) => `
+    <div class="x-zeile"><span class="x-name">${esc(name)}</span><span>${mitte}</span>${
+      d == null ? "" : `<span class="diff ${differenzKlasse(d)}">${differenzText(d)}</span>`}</div>`;
+  return x.skalen.map((s) => {
+    const vorhersage = vorhersageText(s.vorhersage);
+    const werte = ergebnisWerte(s.ergebnis);
+    if (!werte.length) return zeile(s.name, istOffen(x) ? vorhersage : `${vorhersage} → –`);
+    return werte.map((w, i) => zeile(i ? "" : s.name,
+      `${i ? "" : `${vorhersage} `}→ ${w.phase ? PHASE_TEXT[w.phase] + " " : ""}${w.wert}`,
+      differenz(s.vorhersage, w.wert))).join("");
+  }).join("");
+}
+
+const mitJahrUndZeit = (x) => `${tagText(tagVon(x.termin))}, ${uhrzeit(x.termin)}`;
+const kartenKopf = (x, datum) => `
+  <div class="x-kopf"><span class="karte-situation">${esc(x.was)}</span>
+    <span class="karte-zeit">${datum}</span></div>`;
+
 function offenKarte(x) {
-  const vorbei = terminVorbei(x);
   return `
     <div class="karte" data-experiment-id="${esc(x.id)}">
-      <div class="karte-kopf"><span class="karte-zeit">${terminText(x)}</span>
-        ${vorbei ? `<span class="marke warnung">Termin vorbei – noch auswerten</span>` : ""}</div>
-      <div class="karte-situation">${esc(x.was)}</div>
-      ${vergleichHtml(x)}
-      ${x.kriterium ? `<div class="karte-zeile"><span>Kriterium:</span> ${esc(x.kriterium)}</div>` : ""}
+      ${kartenKopf(x, mitJahrUndZeit(x))}
+      ${terminVorbei(x) ? `<span class="marke warnung">Termin vorbei – noch auswerten</span>` : ""}
+      ${skalenZeilen(x)}
       <div class="paar abstand-oben">
         <button type="button" class="knopf" data-aktion="bearbeiten">Bearbeiten</button>
         <button type="button" class="knopf haupt" data-aktion="auswerten">Auswerten</button>
@@ -100,21 +121,20 @@ function offenKarte(x) {
     </div>`;
 }
 
-function fertigKarte(x) {
-  return `
-    <div class="karte" role="button" tabindex="0" data-experiment-id="${esc(x.id)}" data-aktion="auswerten">
-      <div class="karte-kopf"><span class="karte-zeit">${terminText(x)}</span></div>
-      <div class="karte-situation">${esc(x.was)}</div>
-      ${vergleichHtml(x)}
-      ${x.kriterium || x.erfuellt ? `<div class="karte-zeile"><span>Kriterium:</span> ${esc(x.kriterium || "–")}${
-        x.erfuellt ? ` · erfüllt: ${ERFUELLT_TEXT[x.erfuellt]}` : ""}</div>` : ""}
-      ${x.notiz ? `<div class="karte-zeile"><span>Notiz:</span> ${esc(x.notiz)}</div>` : ""}
-    </div>`;
-}
+// Kompakt; Kriterium und Notiz stehen nach dem Antippen in der Auswertung
+const fertigKarte = (x) => `
+  <div class="karte" role="button" tabindex="0" data-experiment-id="${esc(x.id)}" data-aktion="auswerten">
+    ${kartenKopf(x, tagText(tagVon(x.termin)))}
+    ${skalenZeilen(x)}
+  </div>`;
 
 function uebersichtZeichnen() {
   const offen = daten.experimente.filter(istOffen).sort((a, b) => a.termin.localeCompare(b.termin));
   const fertig = daten.experimente.filter((x) => !istOffen(x)).sort((a, b) => b.termin.localeCompare(a.termin));
+  const { leichter, faelle } = leichterAlsErwartet(fertig);
+  $("#x-satz").hidden = faelle === 0;
+  $("#x-satz").textContent = `In ${leichter} von ${faelle} ${faelle === 1 ? "Fall" : "Fällen"} war es leichter als erwartet.`;
+  $("#x-legende").hidden = fertig.length === 0;
   $("#x-offen").innerHTML = offen.length ? offen.map(offenKarte).join("")
     : `<p class="leise">Kein offenes Experiment.</p>`;
   $("#x-fertig").innerHTML = fertig.length ? fertig.map(fertigKarte).join("")
@@ -181,16 +201,32 @@ function experimentZeigen(parameter) {
   $("#x-termin").value = form.termin;
   $("#x-kriterium").value = form.kriterium;
 
-  // Bilanz-Karte: nur beim Anlegen, die letzten 5 abgeschlossenen – nur Daten
-  const letzte = daten.experimente.filter((e) => !istOffen(e))
-    .sort((a, b) => b.termin.localeCompare(a.termin)).slice(0, 5);
+  knopfRendern();
+
+  // Bilanz-Karte: nur beim Anlegen, die letzten 3 Ergebnisse (nach Termin) – nur Daten
+  const letzte = daten.experimente.filter((e) => !istOffen(e) && e.skalen.some((s) => ergebnisWerte(s.ergebnis).length))
+    .sort((a, b) => b.termin.localeCompare(a.termin)).slice(0, 3);
   $("#bilanz").hidden = Boolean(x) || letzte.length === 0;
   $("#bilanz-liste").innerHTML = letzte.map(bilanzZeile).join("");
   skalenRendern();
 }
 
+// Ein neues Experiment mit vergangenem Termin wird nachgetragen: gleich weiter zum Ergebnis
+const wirdNachgetragen = (termin) => !form.id && Boolean(termin) && terminVorbei({ termin });
+
+function knopfRendern() {
+  $("#btn-x-speichern").textContent = wirdNachgetragen($("#x-termin").value) ? "Speichern und auswerten" : "Speichern";
+}
+
+let speichertGerade = false;   // doppeltes Antippen soll kein zweites Experiment anlegen
 async function experimentSpeichern(ev) {
   ev.preventDefault();
+  if (speichertGerade) return;
+  speichertGerade = true;
+  try { await experimentPruefenUndSpeichern(); } finally { speichertGerade = false; }
+}
+
+async function experimentPruefenUndSpeichern() {
   form.was = $("#x-was").value.trim();
   form.termin = $("#x-termin").value;
   form.kriterium = $("#x-kriterium").value.trim();
@@ -225,6 +261,11 @@ async function experimentSpeichern(ev) {
   if (!(await speichern("experimente", x))) return;
   if (!vorher && form.ausGedankeId) await gedankeAlsExperiment(form.ausGedankeId, x.id);
   dauerhaftAnfragen();
+  if (wirdNachgetragen(x.termin)) {
+    ersetzen("auswerten", { id: x.id });   // danach führt "zurück" dorthin, wo das Anlegen begann
+    meldung("Angelegt ✓ Jetzt noch das Ergebnis");
+    return;
+  }
   zurueck("experimente");
   meldung(vorher ? "Gespeichert ✓" : "Experiment angelegt ✓");
 }
@@ -266,10 +307,12 @@ function auswertenZeigen(parameter) {
     erfuellt: x.erfuellt, notiz: x.notiz,
   };
   $("#a-kopf").innerHTML = `
-    <div class="karte-kopf"><span class="karte-zeit">${terminText(x)}</span></div>
+    <div class="karte-kopf"><span class="karte-zeit">${mitJahrUndZeit(x)}</span></div>
     <div class="karte-situation">${esc(x.was)}</div>
     ${x.kriterium ? `<div class="karte-zeile"><span>Kriterium:</span> ${esc(x.kriterium)}</div>` : ""}`;
   $("#a-notiz").value = x.notiz;
+  // Ohne Kriterium gibt es nichts zu erfüllen (eine früher gegebene Antwort bleibt sichtbar)
+  $("#a-kriterium-feld").hidden = !x.kriterium && !x.erfuellt;
   auswertungSkalenRendern();
 }
 
@@ -288,7 +331,8 @@ async function auswertungSpeichern(ev) {
     return { ...s, ergebnis };
   });
   if (!skalen.some((s) => s.ergebnis) && !auswertung.erfuellt) {
-    return meldung("Bitte mindestens eine Zahl setzen oder das Kriterium beantworten.");
+    return meldung($("#a-kriterium-feld").hidden ? "Bitte mindestens eine Zahl setzen."
+      : "Bitte mindestens eine Zahl setzen oder das Kriterium beantworten.");
   }
   const neu = { ...x, skalen, erfuellt: auswertung.erfuellt, notiz: auswertung.notiz,
     ausgewertet: x.ausgewertet ?? jetztIso(), geaendert: jetztIso() };
@@ -329,6 +373,7 @@ export function experimenteEinrichten() {
 
   // Formular "Experiment"
   $("#x-formular").addEventListener("submit", experimentSpeichern);
+  $("#x-termin").addEventListener("change", knopfRendern);
   $("#btn-x-abbrechen").addEventListener("click", () => zurueck("experimente"));
   $("#btn-x-loeschen").addEventListener("click", () => experimentLoeschen(form.id));
   $("#btn-x-skala").addEventListener("click", () => { form.skalen.push(leereSkala()); skalenRendern(); });

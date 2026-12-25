@@ -14,7 +14,7 @@
 // Deine Einträge liegen NICHT hier, sondern in IndexedDB (siehe js/speicher.js).
 // ============================================================
 
-const VERSION = "8";
+const VERSION = "9";
 const CACHE = `feel-${VERSION}`;
 const DATEIEN = [
   "./", "index.html", "style.css", "manifest.webmanifest", "icon-192.png", "icon-512.png",

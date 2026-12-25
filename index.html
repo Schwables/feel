@@ -272,9 +272,11 @@
       <h1>Experimente</h1>
       <button type="button" id="btn-x-neu" class="knopf klein">+ Neu</button>
     </header>
+    <p id="x-satz" class="x-satz" hidden></p>
     <h2 class="abschnitt">Offen</h2>
     <div id="x-offen" class="karten"></div>
     <h2 class="abschnitt">Abgeschlossen</h2>
+    <p id="x-legende" class="x-legende" hidden><span>Vorhersage → Ergebnis</span><span>Differenz</span></p>
     <div id="x-fertig" class="karten"></div>
   </section>
 
@@ -295,7 +297,8 @@
       </div>
       <div class="feld">
         <label for="x-termin">Wann?</label>
-        <input type="datetime-local" id="x-termin">
+        <input type="datetime-local" id="x-termin" aria-describedby="x-termin-hilfe">
+        <p id="x-termin-hilfe" class="feld-hilfe">Etwas nachtragen? Wähl das vergangene Datum, danach trägst du gleich das Ergebnis ein.</p>
       </div>
       <fieldset class="feld">
         <legend>Vorhersage – wie wird es, 0–100?</legend>
@@ -304,14 +307,15 @@
         <button type="button" id="btn-x-skala" class="text-knopf">+ weitere Skala</button>
       </fieldset>
       <div class="feld">
-        <label for="x-kriterium">Beobachtbares Kriterium</label>
-        <textarea id="x-kriterium" rows="2" placeholder="Woran ließe es sich von außen sehen? z. B. „bleibe bis zum Ende“"></textarea>
+        <label for="x-kriterium">Kriterium (optional)</label>
+        <textarea id="x-kriterium" rows="2" aria-describedby="x-kriterium-hilfe"></textarea>
+        <p id="x-kriterium-hilfe" class="feld-hilfe">Woran merke ich hinterher mit Ja oder Nein, dass ich es gemacht habe?</p>
       </div>
       <div class="feld" id="x-loeschen-feld" hidden>
         <button type="button" id="btn-x-loeschen" class="text-knopf gefahr">Experiment löschen</button>
       </div>
       <div class="aktionen-unten">
-        <button type="submit" class="knopf haupt">Speichern</button>
+        <button type="submit" id="btn-x-speichern" class="knopf haupt">Speichern</button>
       </div>
     </form>
   </section>
@@ -328,11 +332,13 @@
         <legend>Wie war es tatsächlich?</legend>
         <div id="a-skalen"></div>
       </fieldset>
-      <p class="frage" id="frage-erfuellt">Kriterium erfüllt?</p>
-      <div class="optionen nebeneinander feld" id="a-erfuellt" role="group" aria-labelledby="frage-erfuellt">
-        <button type="button" class="option" data-wert="ja"><strong>ja</strong></button>
-        <button type="button" class="option" data-wert="teilweise"><strong>teilweise</strong></button>
-        <button type="button" class="option" data-wert="nein"><strong>nein</strong></button>
+      <div id="a-kriterium-feld">
+        <p class="frage" id="frage-erfuellt">Kriterium erfüllt?</p>
+        <div class="optionen nebeneinander feld" id="a-erfuellt" role="group" aria-labelledby="frage-erfuellt">
+          <button type="button" class="option" data-wert="ja"><strong>ja</strong></button>
+          <button type="button" class="option" data-wert="teilweise"><strong>teilweise</strong></button>
+          <button type="button" class="option" data-wert="nein"><strong>nein</strong></button>
+        </div>
       </div>
       <div class="feld">
         <label for="a-notiz">Notiz</label>

@@ -25,8 +25,13 @@ Alles bleibt im Browser auf dem Handy. Es gibt keinen Server, kein Konto, kein T
   ist änderbar. **Woche ansehen** zeigt alle Punkte von Montag bis Sonntag untereinander.
   Keine Zähler, keine Hinweise auf Tage ohne Rückblick.
 - **Experimente**: Was steht an, wann, Vorhersage auf einer oder mehreren Skalen (Zahl oder Spanne),
-  beobachtbares Kriterium. Auswerten mit Ergebnis (optional vorher / erste Minuten / danach).
-  Beim Anlegen zeigt die Karte „Deine letzten Experimente“ die letzten fünf abgeschlossenen.
+  optional ein Kriterium. Auswerten mit Ergebnis (optional vorher / erste Minuten / danach).
+  Beim Anlegen zeigt die Karte „Deine letzten Experimente“ die letzten drei Ergebnisse.
+  Mit einem vergangenen Datum lässt sich etwas nachtragen: Nach dem Speichern öffnet sich gleich das Auswerten.
+  Die Übersicht zeigt offene Experimente oben, darunter Vorhersage, Ergebnis und Differenz. Der Satz „In X von Y
+  Fällen war es leichter als erwartet“ zählt pro Experiment nur die erste Skala und nimmt an, dass eine hohe Zahl
+  „schwer“ heißt. Leichter heißt: unter der Vorhersage (bei einer Spanne unter dem unteren Wert). Bei getrennter
+  Auswertung zählt „erste Minuten“, sonst „danach“, nie „vorher“.
 - **Sätze**: eigene Liste, nur in diesem Reiter.
 - **Liste**: alles nach Tagen. Schnell-Checks und Gedanken lassen sich bearbeiten,
   alte Einträge und Kurz-Checks aus Version 1–5 nur noch ansehen und löschen.
